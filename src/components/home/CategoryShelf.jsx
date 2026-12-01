@@ -1,8 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ChevronLeft, ChevronRight, ShoppingCart, Star } from "lucide-react";
-import Container from "../ui/Container";
-import { useCart } from "../../context/CartContext";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import ProductCard from "../ui/ProductCard";
+import Button      from "../ui/Button";
+import { useProducts }       from "../../hooks/useProducts";
+import { useRootCategories } from "../../hooks/useRootCategories";
+import { useLang }           from "../../context/LanguageContext";
+import { useLangPath }       from "../../hooks/useLangPath";
+
+const T = {
+  en: { viewAll: "View All" },
+  ar: { viewAll: "عرض الكل" },
+};
 
 /* ── Fade-up on scroll ───────────────────────────────────────────────────── */
 function useFadeUp(threshold = 0.05) {
@@ -11,6 +20,8 @@ function useFadeUp(threshold = 0.05) {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
+    const rect = el.getBoundingClientRect();
+    if (rect.top < window.innerHeight) { setVis(true); return; }
     const obs = new IntersectionObserver(
       ([e]) => { if (e.isIntersecting) { setVis(true); obs.disconnect(); } },
       { threshold }
@@ -21,141 +32,17 @@ function useFadeUp(threshold = 0.05) {
   return [ref, vis];
 }
 
-/* ── Fake product data per index ──────────────────────────────────────────── */
-const NAMES    = ["Advanced Serum Treatment","Daily Moisturiser SPF","Glow Booster Essence","Repair Night Cream","Brightening Eye Cream","Hydrating Toner Mist","Retinol Renewal Drops","Niacinamide Corrector"];
-const PRICES   = [89, 120, 75, 145, 95, 55, 165, 45];
-const ORIG     = [129,160, 110,190, 130, 80, 210, 65];
-const RATINGS  = [4.5,4.8,4.2,4.9,4.4,4.1,4.7,4.3];
-const REVIEWS  = [12, 24, 8, 31, 15, 6, 19, 42];
-
-/* images per category — 8 per set, all cosmetics product shots */
-const CATEGORY_IMAGES = {
-  "Skincare": [
-    "https://images.unsplash.com/photo-1570194065650-d99fb4bedf0a?w=600&q=85&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1556228720-195a672e8a03?w=600&q=85&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1611080626919-7cf5a9dbab12?w=600&q=85&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1631730486784-74757f140b97?w=600&q=85&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?w=600&q=85&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1601049676869-702ea24cfd58?w=600&q=85&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1596755389378-c31d21fd1273?w=600&q=85&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1592136957897-b2b6ca21e10d?w=600&q=85&auto=format&fit=crop",
-  ],
-  "Makeup": [
-    "https://images.unsplash.com/photo-1512496015851-a90fb38ba796?w=600&q=85&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1583241800698-e8ab01830a66?w=600&q=85&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1616394584738-fc6e612e71b9?w=600&q=85&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1605462863863-10d9e47e15ee?w=600&q=85&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1526758097130-bab247274f58?w=600&q=85&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=600&q=85&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=600&q=85&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1571781926291-c477ebfd024b?w=600&q=85&auto=format&fit=crop",
-  ],
-  "Bath & Body Care": [
-    "https://images.unsplash.com/photo-1598440947619-2c35fc9aa908?w=600&q=85&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1527799820374-dcf8d9d4a388?w=600&q=85&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1586495777744-4e6ffeef9306?w=600&q=85&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1631730486784-74757f140b97?w=600&q=85&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1570194065650-d99fb4bedf0a?w=600&q=85&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1556228720-195a672e8a03?w=600&q=85&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1596755389378-c31d21fd1273?w=600&q=85&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1592136957897-b2b6ca21e10d?w=600&q=85&auto=format&fit=crop",
-  ],
-  "default": [
-    "https://images.unsplash.com/photo-1541643600914-78b084683702?w=600&q=85&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=600&q=85&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1505751172876-fa1923c5c528?w=600&q=85&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1571781926291-c477ebfd024b?w=600&q=85&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?w=600&q=85&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1601049676869-702ea24cfd58?w=600&q=85&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1570194065650-d99fb4bedf0a?w=600&q=85&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1611080626919-7cf5a9dbab12?w=600&q=85&auto=format&fit=crop",
-  ],
-};
-
-/* ── Product card ────────────────────────────────────────────────────────── */
-function ProductCard({ index, categoryName, vis }) {
-  const { addItem } = useCart();
-  const i        = index % NAMES.length;
-  const images   = CATEGORY_IMAGES[categoryName] || CATEGORY_IMAGES["default"];
-  const image    = images[i % images.length];
-  const name     = NAMES[i];
-  const price    = PRICES[i];
-  const orig     = ORIG[i];
-  const rating   = RATINGS[i];
-  const review   = REVIEWS[i];
-  const handle   = `${categoryName.toLowerCase().replace(/\s+/g, "-")}-${i + 1}`;
-  const discount = Math.round(((orig - price) / orig) * 100);
-
-  function handleAdd(e) {
-    e.preventDefault();
-    addItem({ id: handle, name, price, image, quantity: 1 });
-  }
-
+/* ── Skeleton product card ───────────────────────────────────────────────── */
+function SkeletonCard() {
   return (
-    <article
-      className="group relative flex flex-col bg-white border border-gray-100 hover:border-gray-200 hover:shadow-xl transition-[border-color,box-shadow] duration-300 overflow-hidden h-full"
-    >
-      {/* Sale badge */}
-      {discount >= 10 && (
-        <span className="absolute top-2.5 left-2.5 z-10 bg-red-500 text-white text-[10px] font-bold px-2 py-0.5 uppercase tracking-wide">
-          Sale
-        </span>
-      )}
-
-      {/* Image — taller to fill card */}
-      <Link
-        to={`/products/${handle}`}
-        className="block aspect-[3/4] overflow-hidden bg-[#f3ede7]"
-        tabIndex={-1}
-        aria-hidden="true"
-      >
-        <img
-          src={image}
-          alt={name}
-          loading="lazy"
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-        />
-      </Link>
-
-      {/* Body */}
-      <div className="flex flex-col flex-1 p-4 gap-1.5">
-        <Link
-          to={`/products/${handle}`}
-          className="text-xs font-semibold text-gray-800 uppercase tracking-wide leading-snug line-clamp-2 hover:text-brand transition-colors"
-        >
-          {name}
-        </Link>
-
-        {/* Stars */}
-        <div className="flex items-center gap-0.5" aria-label={`${rating} stars`}>
-          {Array.from({ length: 5 }).map((_, si) => (
-            <Star
-              key={si}
-              size={11}
-              aria-hidden="true"
-              className={si < Math.floor(rating) ? "fill-amber-400 text-amber-400" : "fill-gray-200 text-gray-200"}
-            />
-          ))}
-          <span className="text-[10px] text-gray-400 ml-0.5">({review})</span>
-        </div>
-
-        {/* Price */}
-        <div className="flex items-baseline gap-2 mt-0.5">
-          <span className="text-brand font-bold text-base">Dhs.{price.toFixed(2)}</span>
-          <span className="text-gray-400 text-xs line-through">Dhs.{orig.toFixed(2)}</span>
-        </div>
-
-        {/* Add to cart */}
-        <button
-          onClick={handleAdd}
-          aria-label={`Add ${name} to cart`}
-          className="mt-auto w-full flex items-center justify-center gap-2 bg-gray-900 hover:bg-brand text-white text-[11px] font-bold uppercase tracking-widest py-3 transition-colors duration-200"
-        >
-          <ShoppingCart size={13} aria-hidden="true" />
-          Add to Cart
-        </button>
+    <div className="snap-start shrink-0 w-[155px] sm:w-[210px] md:w-[240px] lg:w-[260px] overflow-hidden border border-gray-100 bg-white animate-pulse">
+      <div className="aspect-[3/4] bg-gray-100" />
+      <div className="p-3 space-y-2">
+        <div className="h-2.5 w-1/3 bg-gray-100 rounded" />
+        <div className="h-3   w-3/4 bg-gray-100 rounded" />
+        <div className="h-8   w-full bg-gray-100 rounded mt-2" />
       </div>
-    </article>
+    </div>
   );
 }
 
@@ -166,7 +53,14 @@ function CategoryRow({ category, animDelay }) {
   const [canLeft,  setCanLeft]  = useState(false);
   const [canRight, setCanRight] = useState(true);
 
-  const CARD_W = 280;
+  const { lang } = useLang();
+  const lp       = useLangPath();
+  const tr = T[lang] ?? T.ar;
+
+  // Fetch real products for this category by ID
+  const { products, loading } = useProducts({ category_id: category.id });
+
+  const CARD_W = 260;
 
   const update = useCallback(() => {
     const el = trackRef.current;
@@ -185,11 +79,28 @@ function CategoryRow({ category, animDelay }) {
       el.removeEventListener("scroll", update);
       window.removeEventListener("resize", update);
     };
-  }, [update]);
+  }, [update, products]);
 
   function scroll(dir) {
     trackRef.current?.scrollBy({ left: dir * CARD_W * 2, behavior: "smooth" });
   }
+
+  // Don't render empty rows — but only after the row is visible AND fetch finished
+  const [stableEmpty, setStableEmpty] = useState(false);
+  useEffect(() => {
+    if (!vis) {
+      setStableEmpty(false);
+      return;
+    }
+    if (!loading && products.length === 0) {
+      const t = setTimeout(() => setStableEmpty(true), 800);
+      return () => clearTimeout(t);
+    } else {
+      setStableEmpty(false);
+    }
+  }, [loading, products.length, vis]);
+
+  if (stableEmpty) return null;
 
   return (
     <div
@@ -198,11 +109,10 @@ function CategoryRow({ category, animDelay }) {
       style={{ animationDelay: `${animDelay}ms` }}
     >
       {/* ── Row header ── */}
-      <div className="flex items-center justify-between mb-5 mt-2 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-        <h3 className="font-serif text-2xl md:text-3xl font-semibold text-gray-900 tracking-tight">
+      <div className="flex items-center justify-between mb-8 mt-2 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+        <h3 className="font-serif text-2xl md:text-3xl font-semibold text-gray-900 tracking-tight capitalize">
           {category.name}
         </h3>
-        {/* arrow buttons */}
         <div className="flex gap-2">
           <button
             onClick={() => scroll(-1)}
@@ -225,7 +135,6 @@ function CategoryRow({ category, animDelay }) {
 
       {/* ── Scrollable track ── */}
       <div className="relative">
-        {/* edge fades */}
         <div
           className="pointer-events-none absolute left-0 top-0 bottom-0 w-8 z-10 transition-opacity duration-300"
           style={{ background: "linear-gradient(to right,white,transparent)", opacity: canLeft ? 1 : 0 }}
@@ -237,64 +146,78 @@ function CategoryRow({ category, animDelay }) {
 
         <div
           ref={trackRef}
-          className="
-            flex gap-3 sm:gap-4 overflow-x-auto scroll-smooth snap-x snap-mandatory pb-1
+          className="flex gap-3 sm:gap-4 overflow-x-auto scroll-smooth snap-x snap-mandatory pb-1
             [scrollbar-width:none] [&::-webkit-scrollbar]:hidden
-            px-4 sm:px-6 lg:px-8
-          "
+            px-4 sm:px-6 lg:px-8"
           style={{ touchAction: "pan-x pan-y" }}
         >
-          {Array.from({ length: 8 }).map((_, i) => (
-            <div
-              key={i}
-              className="snap-start shrink-0 w-[155px] xs:w-[170px] sm:w-[210px] md:w-[240px] lg:w-[260px]"
-              style={
-                vis
-                  ? { animation: `card-in 0.4s ease-out ${i * 55}ms both` }
-                  : { visibility: "hidden" }
-              }
-            >
-              <ProductCard
-                index={i}
-                categoryName={category.name}
-                vis={vis}
-              />
-            </div>
-          ))}
+          {loading
+            ? Array.from({ length: 5 }).map((_, i) => <SkeletonCard key={i} />)
+            : products.map((p, i) => (
+                <div
+                  key={p.id}
+                  className="snap-start shrink-0 w-[155px] xs:w-[170px] sm:w-[210px] md:w-[240px] lg:w-[260px]"
+                  style={vis
+                    ? { animation: `card-in 0.4s ease-out ${i * 55}ms both` }
+                    : { visibility: "hidden" }
+                  }
+                >
+                  <ProductCard {...p} />
+                </div>
+              ))
+          }
         </div>
       </div>
 
-      {/* ── View all button — below cards, centered ── */}
+      {/* ── View all ── */}
       <div className="mt-6 flex justify-center">
-        <Link
-          to={category.to}
-          className="
-            inline-flex items-center gap-2
-            border border-brand text-brand
-            hover:bg-brand hover:text-white
-            text-xs font-semibold uppercase tracking-widest
-            px-8 py-2.5
-            transition-colors duration-200
-          "
+        <Button
+          as={Link}
+          to={lp(`/collections/${category.slug}`)}
+          variant="outline"
+          size="sm"
         >
-          View All {category.name}
-          <svg viewBox="0 0 16 16" fill="none" className="w-3 h-3" aria-hidden="true">
+          {tr.viewAll} {category.name}
+          <svg viewBox="0 0 16 16" fill="none" className="w-3 h-3 ml-1.5" aria-hidden="true">
             <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/>
           </svg>
-        </Link>
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+/* ── Skeleton row ────────────────────────────────────────────────────────── */
+function SkeletonRow() {
+  return (
+    <div className="animate-pulse">
+      <div className="flex items-center justify-between mb-5 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+        <div className="h-7 w-32 bg-gray-100 rounded" />
+        <div className="flex gap-2">
+          <div className="w-9 h-9 rounded-full bg-gray-100" />
+          <div className="w-9 h-9 rounded-full bg-gray-100" />
+        </div>
+      </div>
+      <div className="flex gap-4 overflow-hidden px-4 sm:px-6 lg:px-8">
+        {Array.from({ length: 5 }).map((_, i) => <SkeletonCard key={i} />)}
       </div>
     </div>
   );
 }
 
 /* ── Main export ─────────────────────────────────────────────────────────── */
-export default function CategoryShelf({ categories }) {
+export default function CategoryShelf() {
+  const { categories, loading } = useRootCategories();
+
   return (
     <section id="category-shelf" className="py-12 md:py-20 bg-white">
       <div className="space-y-14 md:space-y-20">
-        {categories.map((cat, i) => (
-          <CategoryRow key={cat.id} category={cat} animDelay={i * 60} />
-        ))}
+        {loading
+          ? Array.from({ length: 3 }).map((_, i) => <SkeletonRow key={i} />)
+          : categories.map((cat, i) => (
+              <CategoryRow key={cat.id} category={cat} animDelay={i * 60} />
+            ))
+        }
       </div>
     </section>
   );

@@ -2,8 +2,22 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- Set dir/lang immediately from URL to avoid RTL flash on refresh -->
+    <script>
+      (function () {
+        var seg = window.location.pathname.split("/")[1];
+        var lang = seg === "ar" || seg === "en" ? seg : "ar";
+        document.documentElement.lang = lang;
+        document.documentElement.dir  = lang === "ar" ? "rtl" : "ltr";
+      })();
+    </script>
+    <link rel="icon" type="image/png" href="/logo.png" id="favicon" />
+    <link rel="preload" as="image" href="/logo.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=5.0" />
+    <link rel="preconnect" href="https://navajowhite-rhinoceros-101405.hostingersite.com" crossorigin />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
     <title>cosmetics</title>
   </head>
   <body>

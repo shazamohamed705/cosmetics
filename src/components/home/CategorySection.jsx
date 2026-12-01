@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useLang } from "../../context/LanguageContext";
 import { Link } from "react-router-dom";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import Container        from "../ui/Container";
@@ -12,6 +13,8 @@ function useFadeUp() {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
+    const rect = el.getBoundingClientRect();
+    if (rect.top < window.innerHeight) { setVis(true); return; }
     const obs = new IntersectionObserver(
       ([e]) => { if (e.isIntersecting) { setVis(true); obs.disconnect(); } },
       { threshold: 0.05 }
@@ -33,6 +36,11 @@ function useFadeUp() {
  *   products   Product[]     — same shape as bestSellers
  *   bgColor    string        — optional bg, default transparent
  */
+const T = {
+  en: { viewAll: "View All", swipe: "{tr.swipe}" },
+  ar: { viewAll: "عرض الكل", swipe: "→ اسحب للتصفح ←" },
+};
+
 export default function CategorySection({
   title,
   viewAllTo,
@@ -40,6 +48,8 @@ export default function CategorySection({
   products = [],
   bgColor = "",
 }) {
+  const { lang } = useLang();
+  const tr = T[lang] ?? T.ar;
   const [ref, vis] = useFadeUp();
   const trackRef   = useRef(null);
   const [canLeft,  setCanLeft]  = useState(false);
@@ -186,7 +196,7 @@ export default function CategorySection({
           style={{ animationDelay: "200ms" }}
         >
           <Button as={Link} to={viewAllTo} variant="outline">
-            View All {title}
+            {tr.viewAll} {title}
           </Button>
         </div>
       </Container>

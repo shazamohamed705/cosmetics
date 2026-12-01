@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import Container from "../ui/Container";
+import { useLang } from "../../context/LanguageContext";
 
 /* ── Icons ───────────────────────────────────────────────────────────────── */
 function IconAuthentic() {
@@ -51,13 +52,22 @@ function IconSupport() {
   );
 }
 
-const TRUST_ITEMS = [
-  { id: 1, Icon: IconAuthentic, label: "100% AUTHENTIC",    desc: "Genuine K-Beauty products sourced from Korea" },
-  { id: 2, Icon: IconDelivery,  label: "FAST UAE DELIVERY", desc: "Quick & reliable delivery across UAE" },
-  { id: 3, Icon: IconSecure,    label: "SECURE PAYMENTS",   desc: "Safe & encrypted checkout" },
-  { id: 4, Icon: IconLoyalty,   label: "LOYALTY REWARDS",   desc: "Earn points & enjoy exclusive member benefits" },
-  { id: 5, Icon: IconSupport,   label: "DEDICATED SUPPORT", desc: "We're here to help you anytime" },
-];
+const TRUST_ITEMS = {
+  en: [
+    { id: 1, Icon: IconAuthentic, label: "100% AUTHENTIC",    desc: "Genuine K-Beauty products sourced from Korea" },
+    { id: 2, Icon: IconDelivery,  label: "FAST UAE DELIVERY", desc: "Quick & reliable delivery across UAE" },
+    { id: 3, Icon: IconSecure,    label: "SECURE PAYMENTS",   desc: "Safe & encrypted checkout" },
+    { id: 4, Icon: IconLoyalty,   label: "LOYALTY REWARDS",   desc: "Earn points & enjoy exclusive member benefits" },
+    { id: 5, Icon: IconSupport,   label: "DEDICATED SUPPORT", desc: "We're here to help you anytime" },
+  ],
+  ar: [
+    { id: 1, Icon: IconAuthentic, label: "100% أصلي",          desc: "منتجات K-Beauty أصلية مصدرها كوريا" },
+    { id: 2, Icon: IconDelivery,  label: "توصيل سريع",         desc: "توصيل سريع وموثوق في جميع أنحاء الإمارات" },
+    { id: 3, Icon: IconSecure,    label: "دفع آمن",             desc: "دفع مشفّر وآمن" },
+    { id: 4, Icon: IconLoyalty,   label: "مكافآت الولاء",      desc: "اكسب نقاطاً واستمتع بمزايا حصرية" },
+    { id: 5, Icon: IconSupport,   label: "دعم مخصص",           desc: "نحن هنا لمساعدتك في أي وقت" },
+  ],
+};
 
 function useFadeUp() {
   const ref = useRef(null);
@@ -65,6 +75,8 @@ function useFadeUp() {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
+    const rect = el.getBoundingClientRect();
+    if (rect.top < window.innerHeight) { setVis(true); return; }
     const obs = new IntersectionObserver(
       ([e]) => { if (e.isIntersecting) { setVis(true); obs.disconnect(); } },
       { threshold: 0.1 }
@@ -77,12 +89,14 @@ function useFadeUp() {
 
 export default function TrustBar() {
   const [ref, vis] = useFadeUp();
+  const { lang } = useLang();
+  const items = TRUST_ITEMS[lang] ?? TRUST_ITEMS.ar;
 
   return (
     <section id="trust" ref={ref} className="py-10 bg-white border-y border-gray-100">
       <Container>
         <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-5 divide-y lg:divide-y-0 lg:divide-x divide-gray-100">
-          {TRUST_ITEMS.map((item, i) => (
+          {items.map((item, i) => (
             <div
               key={item.id}
               className={`flex flex-col items-center text-center gap-3 px-6 py-4 ${vis ? "animate-fade-up" : "opacity-0"}`}

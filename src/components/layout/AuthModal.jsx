@@ -1,26 +1,47 @@
 import { useEffect, useState } from "react";
-import { X, Eye, EyeOff, Sparkles } from "lucide-react";
+import { X, Sparkles, Loader2 } from "lucide-react";
+import { useGoogleLogin } from "@react-oauth/google";
+import { loginWithGoogle } from "../../services/auth";
+import { useAuth } from "../../context/AuthContext";
+import { useLang } from "../../context/LanguageContext";
+
+const T = {
+  en: {
+    badge:        "New Arrivals",
+    heroLine1:    "Glow Starts",
+    heroLine2:    "From Within",
+    welcome:      "Welcome",
+    subtitle:     "Sign in to track orders, save your wishlist, and enjoy a personalised experience.",
+    terms:        "By continuing you agree to our",
+    termsLink:    "Terms",
+    privacyLink:  "Privacy Policy",
+    googleBtn:    "Continue with Google",
+    signingIn:    "Signing in…",
+    googleCancel: "Google sign-in was cancelled.",
+    googleFail:   "Google sign-in failed. Please try again.",
+  },
+  ar: {
+    badge:        "وصل حديثاً",
+    heroLine1:    "البريق يبدأ",
+    heroLine2:    "من الداخل",
+    welcome:      "أهلاً بك",
+    subtitle:     "سجّل دخولك لتتابع طلباتك وتحفظ قائمة أمنياتك وتستمتع بتجربة مخصصة.",
+    terms:        "بالمتابعة فأنت توافق على",
+    termsLink:    "الشروط",
+    privacyLink:  "سياسة الخصوصية",
+    googleBtn:    "المتابعة بحساب جوجل",
+    signingIn:    "جارٍ تسجيل الدخول…",
+    googleCancel: "تم إلغاء تسجيل الدخول عبر جوجل.",
+    googleFail:   "فشل تسجيل الدخول عبر جوجل. يرجى المحاولة مرة أخرى.",
+  },
+};
 
 /**
- * AuthModal — split layout popup: product image left | form right.
- * Opens when the user clicks the account (User) icon in the Navbar.
+ * AuthModal — centered card with Google-only sign-in.
  */
 export default function AuthModal({ open, onClose }) {
-  const [tab, setTab] = useState("signin");
-  const [showPass, setShowPass] = useState(false);
-  const [showConfirm, setShowConfirm] = useState(false);
-
-  // Reset on close
-  useEffect(() => {
-    if (!open) {
-      const t = setTimeout(() => {
-        setTab("signin");
-        setShowPass(false);
-        setShowConfirm(false);
-      }, 250);
-      return () => clearTimeout(t);
-    }
-  }, [open]);
+  const { lang } = useLang();
+  const tr = T[lang] ?? T.en;
 
   // Close on Escape
   useEffect(() => {
@@ -54,100 +75,52 @@ export default function AuthModal({ open, onClose }) {
         className={`fixed z-50 inset-0 flex items-center justify-center p-4 transition-all duration-300
           ${open ? "opacity-100 scale-100 pointer-events-auto" : "opacity-0 scale-95 pointer-events-none"}`}
       >
-        <div className="relative bg-white rounded-3xl shadow-2xl w-full max-w-3xl overflow-hidden flex min-h-[520px]">
+        <div className="relative bg-white rounded-3xl shadow-2xl w-full max-w-sm overflow-hidden">
 
-          {/* ── Left Panel — Product Image ───────────────────── */}
-          <div
-            className="hidden md:flex w-[45%] flex-col items-center justify-end relative overflow-hidden"
-            style={{ backgroundColor: "#e8d9c4" }}
+          {/* Close button */}
+          <button
+            onClick={onClose}
+            aria-label="Close"
+            className="absolute top-4 right-4 z-10 p-1.5 rounded-full hover:bg-black/10 transition-colors text-white"
           >
-            {/* Decorative circles */}
-            <div className="absolute top-6 left-6 w-20 h-20 rounded-full bg-white/30" />
-            <div className="absolute top-16 right-4 w-10 h-10 rounded-full bg-brand/20" />
-            <div className="absolute bottom-40 left-4 w-6 h-6 rounded-full bg-brand-dark/20" />
+            <X size={18} aria-hidden="true" />
+          </button>
 
-            {/* Badge */}
-            <div className="absolute top-8 right-6 bg-white/80 backdrop-blur-sm rounded-full px-3 py-1.5 flex items-center gap-1.5 shadow-sm">
-              <Sparkles size={12} className="text-brand" />
-              <span className="text-[11px] font-bold text-brand-dark tracking-wide uppercase">New Arrivals</span>
-            </div>
-
-            {/* Headline */}
-            <div className="absolute top-1/4 left-6 right-6 text-center">
-              <p className="font-serif text-2xl font-semibold text-brand-dark leading-snug">
-                Glow Starts<br />
-                <em>From Within</em>
-              </p>
-              <p className="mt-2 text-xs text-brand-dark/70 leading-relaxed">
-                Discover skincare rituals<br />crafted for radiant skin.
-              </p>
-            </div>
-
-            {/* Product image */}
+          {/* Hero image */}
+          <div className="relative h-48 overflow-hidden" style={{ backgroundColor: "#e8d9c4" }}>
             <img
               src="https://images.unsplash.com/photo-1598440947619-2c35fc9aa908?w=600&q=85&auto=format&fit=crop"
-              alt="Cleanser product"
-              className="w-full h-[260px] object-cover object-top"
+              alt=""
+              className="w-full h-full object-cover object-top opacity-80"
               loading="lazy"
             />
-          </div>
-
-          {/* ── Right Panel — Form ───────────────────────────── */}
-          <div className="flex-1 flex flex-col px-8 py-8 overflow-y-auto">
-
-            {/* Close button */}
-            <button
-              onClick={onClose}
-              aria-label="Close"
-              className="absolute top-4 right-4 p-1.5 rounded-full hover:bg-gray-100 transition-colors text-gray-400 z-10"
-            >
-              <X size={18} aria-hidden="true" />
-            </button>
-
-            {/* Header */}
-            <div className="mb-5">
-              <h2 className="font-serif text-2xl font-semibold text-brand-dark">My Account</h2>
-              <p className="text-xs text-gray-400 mt-1">
-                {tab === "signin" ? "Welcome back — sign in to continue." : "Join us and start your glow journey."}
+            {/* overlay text */}
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-1">
+              <div className="bg-white/80 backdrop-blur-sm rounded-full px-3 py-1 flex items-center gap-1.5 shadow-sm mb-2">
+                <Sparkles size={11} className="text-brand" />
+                <span className="text-[10px] font-bold text-brand-dark tracking-widest uppercase">{tr.badge}</span>
+              </div>
+              <p className="font-serif text-2xl font-semibold text-white drop-shadow text-center leading-snug">
+                {tr.heroLine1}<br /><em>{tr.heroLine2}</em>
               </p>
             </div>
+          </div>
 
-            {/* Tabs */}
-            <div className="flex rounded-full bg-gray-100 p-1 mb-6">
-              <button
-                onClick={() => setTab("signin")}
-                className={`flex-1 py-2 text-xs font-bold uppercase tracking-wider rounded-full transition-all ${
-                  tab === "signin"
-                    ? "bg-white text-brand shadow-sm"
-                    : "text-gray-400 hover:text-gray-600"
-                }`}
-              >
-                Sign In
-              </button>
-              <button
-                onClick={() => setTab("signup")}
-                className={`flex-1 py-2 text-xs font-bold uppercase tracking-wider rounded-full transition-all ${
-                  tab === "signup"
-                    ? "bg-white text-brand shadow-sm"
-                    : "text-gray-400 hover:text-gray-600"
-                }`}
-              >
-                Sign Up
-              </button>
+          {/* Content */}
+          <div className="px-8 py-7 flex flex-col items-center text-center gap-5">
+            <div>
+              <h2 className="font-serif text-xl font-semibold text-brand-dark">{tr.welcome}</h2>
+              <p className="text-xs text-gray-400 mt-1 leading-relaxed">{tr.subtitle}</p>
             </div>
 
-            {/* Form */}
-            {tab === "signin" ? (
-              <SignInForm showPass={showPass} setShowPass={setShowPass} onClose={onClose} />
-            ) : (
-              <SignUpForm
-                showPass={showPass}
-                setShowPass={setShowPass}
-                showConfirm={showConfirm}
-                setShowConfirm={setShowConfirm}
-                onClose={onClose}
-              />
-            )}
+            <GoogleButton onSuccess={onClose} tr={tr} />
+
+            <p className="text-[11px] text-gray-300">
+              {tr.terms}{" "}
+              <a href="/policies/terms" className="underline hover:text-gray-400 transition-colors">{tr.termsLink}</a>
+              {" "}&amp;{" "}
+              <a href="/policies/privacy" className="underline hover:text-gray-400 transition-colors">{tr.privacyLink}</a>.
+            </p>
           </div>
 
         </div>
@@ -156,174 +129,66 @@ export default function AuthModal({ open, onClose }) {
   );
 }
 
-/* ─── Sign In ─── */
-function SignInForm({ showPass, setShowPass, onClose }) {
-  function handleSubmit(e) {
-    e.preventDefault();
-    // TODO: connect to auth API
-    onClose();
-  }
+/* ─── Google Sign-in Button ──────────────────────────────────────────────── */
+function GoogleButton({ onSuccess, tr }) {
+  const { login } = useAuth();
+  const [loading, setLoading] = useState(false);
+  const [error,   setError]   = useState(null);
+
+  const googleLogin = useGoogleLogin({
+    onSuccess: async (tokenResponse) => {
+      setLoading(true);
+      setError(null);
+      try {
+        const profileRes = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
+          headers: { Authorization: `Bearer ${tokenResponse.access_token}` },
+        });
+        const profile = await profileRes.json();
+
+        const { user, token } = await loginWithGoogle({
+          token       : tokenResponse.access_token,
+          provider_id : profile.sub,
+          email       : profile.email,
+          first_name  : profile.given_name  ?? "",
+          last_name   : profile.family_name ?? "",
+        });
+
+        if (!user.image && profile.picture) {
+          user.image = profile.picture;
+        }
+
+        login(user, token);
+        onSuccess?.();
+      } catch (err) {
+        setError(err.message ?? tr.googleFail);
+      } finally {
+        setLoading(false);
+      }
+    },
+    onError: () => setError(tr.googleCancel),
+  });
+
   return (
-    <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-      <div>
-        <label htmlFor="si-email" className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
-          Email
-        </label>
-        <input
-          id="si-email"
-          type="email"
-          autoComplete="email"
-          required
-          placeholder="you@example.com"
-          className="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand transition"
-        />
-      </div>
-
-      <div>
-        <label htmlFor="si-password" className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
-          Password
-        </label>
-        <div className="relative">
-          <input
-            id="si-password"
-            type={showPass ? "text" : "password"}
-            autoComplete="current-password"
-            required
-            placeholder="••••••••"
-            className="w-full border border-gray-200 rounded-lg px-3 py-2.5 pr-10 text-sm focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand transition"
-          />
-          <button
-            type="button"
-            onClick={() => setShowPass((v) => !v)}
-            aria-label={showPass ? "Hide password" : "Show password"}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
-          >
-            {showPass ? <EyeOff size={15} /> : <Eye size={15} />}
-          </button>
-        </div>
-        <div className="text-right mt-1">
-          <button type="button" className="text-xs text-brand hover:underline">
-            Forgot password?
-          </button>
-        </div>
-      </div>
-
+    <div className="flex flex-col items-center gap-2 w-full">
       <button
-        type="submit"
-        className="w-full bg-brand-dark text-white py-2.5 rounded-lg text-sm font-semibold uppercase tracking-wide hover:bg-brand transition-colors"
+        type="button"
+        onClick={() => { setError(null); googleLogin(); }}
+        disabled={loading}
+        className="w-full flex items-center justify-center gap-3 border border-gray-200 rounded-xl py-3 px-4 text-sm font-semibold text-gray-700 hover:bg-gray-50 hover:border-gray-300 transition-all disabled:opacity-60 shadow-sm"
       >
-        Sign In
+        {loading ? (
+          <Loader2 size={16} className="animate-spin text-brand" />
+        ) : (
+          <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+            <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+            <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+            <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+            <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.31-8.16 2.31-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+          </svg>
+        )}
+        {loading ? tr.signingIn : tr.googleBtn}
       </button>
-    </form>
-  );
-}
-
-/* ─── Sign Up ─── */
-function SignUpForm({ showPass, setShowPass, showConfirm, setShowConfirm, onClose }) {
-  function handleSubmit(e) {
-    e.preventDefault();
-    // TODO: connect to auth API
-    onClose();
-  }
-  return (
-    <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-      <div className="grid grid-cols-2 gap-3">
-        <div>
-          <label htmlFor="su-first" className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
-            First Name
-          </label>
-          <input
-            id="su-first"
-            type="text"
-            autoComplete="given-name"
-            required
-            placeholder="Jane"
-            className="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand transition"
-          />
-        </div>
-        <div>
-          <label htmlFor="su-last" className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
-            Last Name
-          </label>
-          <input
-            id="su-last"
-            type="text"
-            autoComplete="family-name"
-            required
-            placeholder="Doe"
-            className="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand transition"
-          />
-        </div>
-      </div>
-
-      <div>
-        <label htmlFor="su-email" className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
-          Email
-        </label>
-        <input
-          id="su-email"
-          type="email"
-          autoComplete="email"
-          required
-          placeholder="you@example.com"
-          className="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand transition"
-        />
-      </div>
-
-      <div>
-        <label htmlFor="su-password" className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
-          Password
-        </label>
-        <div className="relative">
-          <input
-            id="su-password"
-            type={showPass ? "text" : "password"}
-            autoComplete="new-password"
-            required
-            placeholder="••••••••"
-            className="w-full border border-gray-200 rounded-lg px-3 py-2.5 pr-10 text-sm focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand transition"
-          />
-          <button
-            type="button"
-            onClick={() => setShowPass((v) => !v)}
-            aria-label={showPass ? "Hide password" : "Show password"}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
-          >
-            {showPass ? <EyeOff size={15} /> : <Eye size={15} />}
-          </button>
-        </div>
-      </div>
-
-      <div>
-        <label htmlFor="su-confirm" className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
-          Confirm Password
-        </label>
-        <div className="relative">
-          <input
-            id="su-confirm"
-            type={showConfirm ? "text" : "password"}
-            autoComplete="new-password"
-            required
-            placeholder="••••••••"
-            className="w-full border border-gray-200 rounded-lg px-3 py-2.5 pr-10 text-sm focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand transition"
-          />
-          <button
-            type="button"
-            onClick={() => setShowConfirm((v) => !v)}
-            aria-label={showConfirm ? "Hide" : "Show"}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
-          >
-            {showConfirm ? <EyeOff size={15} /> : <Eye size={15} />}
-          </button>
-        </div>
-      </div>
-
-      <button
-        type="submit"
-        className="w-full bg-brand-dark text-white py-2.5 rounded-lg text-sm font-semibold uppercase tracking-wide hover:bg-brand transition-colors"
-      >
-        Create Account
-      </button>
-    </form>
+      {error && <p className="text-xs text-red-500 text-center">{error}</p>}
+    </div>
   );
 }

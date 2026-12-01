@@ -1,121 +1,136 @@
-import { useState, useRef } from "react";
 import { Link } from "react-router-dom";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import useEmblaCarousel from "embla-carousel-react";
+import AutoScroll from "embla-carousel-auto-scroll";
 import Container from "../ui/Container";
 import SectionTitle from "../ui/SectionTitle";
+import { useRootCategories } from "../../hooks/useRootCategories";
+import { useProducts } from "../../hooks/useProducts";
+import { useLang } from "../../context/LanguageContext";
 
-export default function FeaturedCategories({ categories }) {
-  const scrollRef = useRef(null);
-  const [canScrollLeft,  setCanScrollLeft]  = useState(false);
-  const [canScrollRight, setCanScrollRight] = useState(true);
+const T = {
+  en: { heading: "Shop By Category", shopNow: "Shop Now", products: "Products" },
+  ar: { heading: "تسوق حسب الفئة",  shopNow: "تسوق الآن", products: "منتج" },
+};
 
-  const updateArrows = () => {
-    const el = scrollRef.current;
-    if (!el) return;
-    setCanScrollLeft(el.scrollLeft > 8);
-    setCanScrollRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 8);
-  };
+const isDefaultImg = (url) => !url || url.includes("default.png");
 
-  const scroll = (dir) => {
-    const el = scrollRef.current;
-    if (!el) return;
-    el.scrollBy({ left: dir === "left" ? -260 : 260, behavior: "smooth" });
-    setTimeout(updateArrows, 350);
-  };
+/* ── Category card ───────────────────────────────────────────────────────── */
+function CategoryCard({ cat }) {
+  const to = `/collections/${cat.slug}`;
+  const { lang } = useLang();
+  const tr  = T[lang] ?? T.ar;
+  const rtl = lang === "ar";
+
+  const { meta } = useProducts({ category_id: cat.id, per_page: 1 });
+  const totalProducts = meta?.total ?? 0;
+  const hasImg = !isDefaultImg(cat.image);
+
+  return (
+    /* slide wrapper — Embla moves this, NO transition here */
+    <div className="flex-none min-w-0 ps-3 sm:ps-4 w-[172px] xs:w-[197px] sm:w-[226px] md:w-[256px]">
+      {/* card — hover effects live here only */}
+      <Link
+        to={to}
+        className="
+          group relative block
+          rounded-2xl overflow-hidden
+          shadow-sm hover:shadow-xl
+          transition-shadow duration-300 ease-out
+          focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand
+        "
+        style={{ aspectRatio: "3/4" }}
+      >
+        {/* Background image */}
+        {hasImg ? (
+          <img
+            src={cat.image}
+            alt={cat.name}
+            loading="lazy"
+            className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+          />
+        ) : (
+          <div
+            className="absolute inset-0"
+            style={{ background: "linear-gradient(135deg,#f5ede2,#e8d9c4)" }}
+          />
+        )}
+
+        {/* Gradient overlay */}
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              "linear-gradient(to top, rgba(0,0,0,0.72) 0%, rgba(0,0,0,0.28) 50%, rgba(0,0,0,0.04) 100%)",
+          }}
+        />
+
+        {/* Top pill — product count */}
+        {totalProducts > 0 && (
+          <span className="absolute top-3 start-3 text-[10px] font-semibold tracking-wide bg-white/20 backdrop-blur-sm text-white px-2 py-0.5 rounded-full">
+            {totalProducts} {tr.products}
+          </span>
+        )}
+
+        {/* Bottom content */}
+        <div className="absolute bottom-0 inset-x-0 p-4 flex flex-col gap-2.5" dir={rtl ? "rtl" : "ltr"}>
+          <h3 className="text-white font-semibold text-sm sm:text-base leading-snug capitalize drop-shadow-sm">
+            {cat.name}
+          </h3>
+          <span className="inline-flex items-center gap-1.5 self-start text-[11px] sm:text-xs font-semibold uppercase tracking-widest text-white bg-white/20 hover:bg-white/35 backdrop-blur-sm border border-white/30 px-3 py-1.5 rounded-full opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">
+            {tr.shopNow}
+            <ArrowRight size={12} className={rtl ? "rotate-180" : ""} aria-hidden="true" />
+          </span>
+        </div>
+      </Link>
+    </div>
+  );
+}
+
+/* ── Skeleton ────────────────────────────────────────────────────────────── */
+function SkeletonCard() {
+  return (
+    <div className="flex-none min-w-0 ps-3 sm:ps-4 w-[172px] xs:w-[197px] sm:w-[226px] md:w-[256px]">
+      <div className="aspect-[3/4] rounded-2xl bg-gray-100 animate-pulse" />
+    </div>
+  );
+}
+
+/* ── Main component ──────────────────────────────────────────────────────── */
+export default function FeaturedCategories() {
+  const { categories, loading } = useRootCategories();
+  const { lang } = useLang();
+  const tr  = T[lang] ?? T.ar;
+  const rtl = lang === "ar";
+
+  // Duplicate slides if too few for seamless loop
+  const slides =
+    !loading && categories.length > 0 && categories.length < 8
+      ? [...categories, ...categories, ...categories]
+      : categories;
+
+  const [emblaRef] = useEmblaCarousel(
+    {
+      loop: true,
+      direction: rtl ? "rtl" : "ltr",
+      dragFree: true,
+      align: "start",
+    },
+    [AutoScroll({ speed: 1.5, stopOnInteraction: false, stopOnMouseEnter: true })]
+  );
 
   return (
     <section id="categories" className="py-10 md:py-16">
       <Container>
-        <SectionTitle title="Shop By Category" />
+        <SectionTitle title={tr.heading} />
 
-        <div className="relative">
-          {/* Arrows — hidden on mobile, show on md+ */}
-          {canScrollLeft && (
-            <button
-              onClick={() => scroll("left")}
-              aria-label="Scroll left"
-              className="hidden md:flex absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 z-10
-                w-9 h-9 rounded-full bg-white shadow-md border border-gray-200
-                items-center justify-center hover:bg-gray-50 transition"
-            >
-              <ChevronLeft size={16} className="text-gray-600" />
-            </button>
-          )}
-          {canScrollRight && (
-            <button
-              onClick={() => scroll("right")}
-              aria-label="Scroll right"
-              className="hidden md:flex absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 z-10
-                w-9 h-9 rounded-full bg-white shadow-md border border-gray-200
-                items-center justify-center hover:bg-gray-50 transition"
-            >
-              <ChevronRight size={16} className="text-gray-600" />
-            </button>
-          )}
-
-          {/* Scrollable row — snap on mobile */}
-          <div
-            ref={scrollRef}
-            onScroll={updateArrows}
-            className="flex gap-3 sm:gap-4 overflow-x-auto scroll-smooth snap-x snap-mandatory pb-2 hide-scrollbar"
-          >
-            {categories.map((cat) => (
-              <div
-                key={cat.id}
-                className="
-                  snap-start flex-none
-                  w-[160px] xs:w-[180px] sm:w-[200px] md:w-[220px]
-                  rounded-xl border border-gray-200 bg-white overflow-hidden
-                  shadow-sm hover:shadow-md transition-shadow duration-300 flex flex-col
-                "
-              >
-                {/* Hero image */}
-                <div className="w-full h-36 sm:h-44 overflow-hidden bg-gray-100">
-                  {cat.image ? (
-                    <img
-                      src={cat.image}
-                      alt={cat.name}
-                      className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
-                      loading="lazy"
-                    />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center text-gray-300 text-4xl font-serif">
-                      {cat.name.charAt(0)}
-                    </div>
-                  )}
-                </div>
-
-                {/* Card body */}
-                <div className="p-2.5 sm:p-3 flex flex-col gap-2 flex-1">
-                  <div>
-                    <h3 className="text-xs sm:text-sm font-semibold text-gray-800 leading-snug">{cat.name}</h3>
-                    {cat.count != null && (
-                      <p className="text-[10px] sm:text-xs text-gray-400 mt-0.5">{cat.count} Products</p>
-                    )}
-                  </div>
-
-                  {/* Subcategory thumbnails */}
-                  {cat.subImages && cat.subImages.length > 0 && (
-                    <div className="grid grid-cols-4 gap-1">
-                      {cat.subImages.slice(0, 8).map((img, i) => (
-                        <div key={i} className="aspect-square rounded overflow-hidden bg-gray-100">
-                          <img src={img} alt="" className="w-full h-full object-cover" loading="lazy" />
-                        </div>
-                      ))}
-                    </div>
-                  )}
-
-                  <Link
-                    to={cat.to}
-                    className="mt-auto block text-center text-xs sm:text-sm font-medium text-gray-700
-                      bg-[#e8c5c5] hover:bg-[#d9a8a8] rounded-full py-1.5 sm:py-2
-                      transition-colors duration-200"
-                  >
-                    Shop Now
-                  </Link>
-                </div>
-              </div>
-            ))}
+        {/* no gap on flex container — spacing handled by ps-* on each slide */}
+        <div className="overflow-hidden" ref={emblaRef} dir={rtl ? "rtl" : "ltr"}>
+          <div className="flex touch-pan-y -ms-3 sm:-ms-4">
+            {loading
+              ? Array.from({ length: 5 }).map((_, i) => <SkeletonCard key={i} />)
+              : slides.map((cat, i) => <CategoryCard key={`${cat.id}-${i}`} cat={cat} />)
+            }
           </div>
         </div>
       </Container>

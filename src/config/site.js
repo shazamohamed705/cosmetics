@@ -7,7 +7,7 @@
 
 export const SITE_CONFIG = {
   /** Brand display name */
-  name: "Mayysa",
+  name: "fashion",
 
   /** Announcement bar message — use || to separate bold segments from normal */
   announcement: {
@@ -113,4 +113,10 @@ export const SITE_CONFIG = {
   ],
 
   defaultCurrency: "AED",
+
+  /**
+   * Product IDs used to pull reviews for the homepage Testimonials section.
+   * Add the IDs of your best-reviewed products here.
+   */
+  reviewProductIds: [39],
 };

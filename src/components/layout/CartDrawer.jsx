@@ -3,14 +3,48 @@ import { X, Trash2, ShoppingBag } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useCart } from "../../context/CartContext";
 import { useCurrency } from "../../context/CurrencyContext";
+import { useLang } from "../../context/LanguageContext";
+import { useLangPath } from "../../hooks/useLangPath";
 
-/**
- * CartDrawer — slide-in panel from the right showing cart items.
- * Opens when the user clicks the ShoppingBag icon in the Navbar.
- */
+const T = {
+  ar: {
+    title: "سلة التسوق",
+    loading: "جارٍ تحميل السلة…",
+    empty: "سلتك فارغة.",
+    continueShopping: "متابعة التسوق",
+    total: "الإجمالي",
+    freeShipping: "الشحن مجاني على هذا الطلب",
+    checkout: "إتمام الطلب",
+    viewCart: "عرض السلة",
+    clearCart: "إفراغ السلة",
+    close: "إغلاق السلة",
+    decrease: "تقليل الكمية",
+    increase: "زيادة الكمية",
+    remove: "حذف",
+  },
+  en: {
+    title: "Your Cart",
+    loading: "Loading cart…",
+    empty: "Your cart is empty.",
+    continueShopping: "Continue Shopping",
+    total: "Total",
+    freeShipping: "FREE shipping on this order",
+    checkout: "Checkout",
+    viewCart: "View Cart",
+    clearCart: "Clear cart",
+    close: "Close cart",
+    decrease: "Decrease quantity",
+    increase: "Increase quantity",
+    remove: "Remove",
+  },
+};
+
 export default function CartDrawer({ open, onClose }) {
-  const { items, subtotal, removeItem, updateQty, clearCart } = useCart();
+  const { items, subtotal, total, removeItem, updateQty, clearCart, loading } = useCart();
   const { formatPrice } = useCurrency();
+  const { lang } = useLang();
+  const lp = useLangPath();
+  const tr = T[lang] ?? T.ar;
 
   // Close on Escape
   useEffect(() => {
@@ -40,7 +74,7 @@ export default function CartDrawer({ open, onClose }) {
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Shopping cart"
+        aria-label={tr.title}
         className={`fixed top-0 right-0 z-50 h-full w-80 sm:w-96 bg-white shadow-xl flex flex-col
           transform transition-transform duration-300 ease-in-out
           ${open ? "translate-x-0" : "translate-x-full"}`}
@@ -49,11 +83,11 @@ export default function CartDrawer({ open, onClose }) {
         <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
           <div className="flex items-center gap-2">
             <ShoppingBag size={18} className="text-brand-dark" aria-hidden="true" />
-            <span className="font-serif text-lg font-semibold text-brand-dark">Your Cart</span>
+            <span className="font-serif text-lg font-semibold text-brand-dark">{tr.title}</span>
           </div>
           <button
             onClick={onClose}
-            aria-label="Close cart"
+            aria-label={tr.close}
             className="p-1 rounded hover:bg-gray-100 transition-colors text-gray-400"
           >
             <X size={20} aria-hidden="true" />
@@ -62,15 +96,19 @@ export default function CartDrawer({ open, onClose }) {
 
         {/* Items */}
         <div className="flex-1 overflow-y-auto px-5 py-4">
-          {items.length === 0 ? (
+          {loading && items.length === 0 ? (
+            <div className="flex items-center justify-center h-full py-16">
+              <span className="text-sm text-gray-400">{tr.loading}</span>
+            </div>
+          ) : items.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-full text-center gap-4 py-16">
               <ShoppingBag size={48} className="text-gray-200" aria-hidden="true" />
-              <p className="text-gray-400 text-sm">Your cart is empty.</p>
+              <p className="text-gray-400 text-sm">{tr.empty}</p>
               <button
                 onClick={onClose}
                 className="text-sm text-brand font-medium hover:underline"
               >
-                Continue Shopping
+                {tr.continueShopping}
               </button>
             </div>
           ) : (
@@ -94,7 +132,7 @@ export default function CartDrawer({ open, onClose }) {
                       <div className="flex items-center border border-gray-200 rounded-lg overflow-hidden">
                         <button
                           onClick={() => item.quantity > 1 ? updateQty(item.id, item.quantity - 1) : removeItem(item.id)}
-                          aria-label="Decrease quantity"
+                          aria-label={tr.decrease}
                           className="w-7 h-7 flex items-center justify-center text-gray-500 hover:bg-gray-100 transition-colors text-base"
                         >
                           −
@@ -104,7 +142,7 @@ export default function CartDrawer({ open, onClose }) {
                         </span>
                         <button
                           onClick={() => updateQty(item.id, item.quantity + 1)}
-                          aria-label="Increase quantity"
+                          aria-label={tr.increase}
                           className="w-7 h-7 flex items-center justify-center text-gray-500 hover:bg-gray-100 transition-colors text-base"
                         >
                           +
@@ -114,7 +152,7 @@ export default function CartDrawer({ open, onClose }) {
                       {/* Remove */}
                       <button
                         onClick={() => removeItem(item.id)}
-                        aria-label={`Remove ${item.name}`}
+                        aria-label={`${tr.remove} ${item.name}`}
                         className="ml-auto text-gray-300 hover:text-red-400 transition-colors"
                       >
                         <Trash2 size={15} aria-hidden="true" />
@@ -130,20 +168,27 @@ export default function CartDrawer({ open, onClose }) {
         {/* Footer — only shown when cart has items */}
         {items.length > 0 && (
           <div className="border-t border-gray-100 px-5 py-4 space-y-3">
-            {/* Subtotal */}
+            {/* Total */}
             <div className="flex justify-between items-center text-sm">
-              <span className="text-gray-500">Subtotal</span>
-              <span className="font-semibold text-gray-900">{formatPrice(subtotal)}</span>
+              <span className="text-gray-500">{tr.total}</span>
+              <span className="font-semibold text-gray-900">{formatPrice(total || subtotal)}</span>
             </div>
-            <p className="text-xs text-green-600 font-medium">FREE shipping on this order 🎉</p>
+            <p className="text-xs text-green-600 font-medium">{tr.freeShipping}</p>
 
             {/* Checkout */}
             <Link
-              to="/cart"
+              to={lp("/checkout")}
               onClick={onClose}
-              className="block w-full bg-brand-dark text-white text-center py-3 rounded-xl text-sm font-semibold uppercase tracking-wide hover:bg-brand transition-colors"
+              className="block w-full bg-[#C08666] text-white text-center py-3 rounded-xl text-sm font-semibold uppercase tracking-wide hover:bg-[#9a6340] transition-colors"
             >
-              View Cart &amp; Checkout
+              {tr.checkout}
+            </Link>
+            <Link
+              to={lp("/cart")}
+              onClick={onClose}
+              className="block w-full text-center text-xs text-gray-400 hover:text-gray-600 transition-colors mt-1"
+            >
+              {tr.viewCart}
             </Link>
 
             {/* Clear */}
@@ -151,7 +196,7 @@ export default function CartDrawer({ open, onClose }) {
               onClick={() => { clearCart(); onClose(); }}
               className="block w-full text-xs text-gray-300 hover:text-red-400 transition-colors text-center"
             >
-              Clear cart
+              {tr.clearCart}
             </button>
           </div>
         )}

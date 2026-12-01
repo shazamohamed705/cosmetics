@@ -3,12 +3,14 @@ import Container from "../ui/Container";
 import SectionTitle from "../ui/SectionTitle";
 import ProductCard from "../ui/ProductCard";
 import Button from "../ui/Button";
+import { useLangPath } from "../../hooks/useLangPath";
 
 /**
  * NewArrivals — same layout as BestSellers but for fresh stock.
  * Props: { products: ProductCard[] }
  */
 export default function NewArrivals({ products }) {
+  const lp = useLangPath();
   return (
     <section id="new-arrivals" className="py-12 md:py-20">
       <Container>
@@ -19,7 +21,7 @@ export default function NewArrivals({ products }) {
           ))}
         </div>
         <div className="mt-10 text-center">
-          <Button as={Link} to="/collections/new-arrivals" variant="outline">
+          <Button as={Link} to={lp("/collections/new-arrivals")} variant="outline">
             See All New Arrivals
           </Button>
         </div>

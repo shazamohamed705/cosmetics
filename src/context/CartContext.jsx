@@ -1,41 +1,74 @@
-import { createContext, useContext, useReducer } from "react";
+import { createContext, useContext, useReducer, useEffect, useCallback } from "react";
+import {
+  apiFetchCart,
+  apiAddCartItem,
+  apiUpdateCartItem,
+  apiRemoveCartItem,
+  apiClearCart,
+} from "../services/cart";
 
 const CartContext = createContext(null);
 
+/*
+ * Normalise an item from the API response into the shape the UI expects.
+ *
+ * API item shape:
+ * {
+ *   id, quantity, unit_price, subtotal, currency,
+ *   image, thumbnail,
+ *   product: { id, name, image, thumbnail },
+ *   variant: { id, title, price, image, thumbnail, selected_options[] }
+ * }
+ */
+function normaliseItem(apiItem) {
+  return {
+    id      : apiItem.id,                              // cart-item id (used for PATCH/DELETE)
+    name    : apiItem.product?.name ?? "",
+    price   : parseFloat(apiItem.unit_price ?? 0),
+    image   : apiItem.image || apiItem.product?.image || "",
+    quantity: apiItem.quantity ?? 1,
+    variantId: apiItem.variant?.id,
+    variantTitle: apiItem.variant?.title ?? "",
+  };
+}
+
 const initialState = {
-  items: [], // [{ id, name, price, image, quantity }]
+  items   : [],
+  subtotal: 0,
+  total   : 0,
+  discount: 0,
+  currency: "",
+  coupon  : null,
+  loading : false,
+  error   : null,
 };
 
 function cartReducer(state, action) {
   switch (action.type) {
-    case "ADD_ITEM": {
-      const existing = state.items.find((i) => i.id === action.payload.id);
-      if (existing) {
-        return {
-          ...state,
-          items: state.items.map((i) =>
-            i.id === action.payload.id
-              ? { ...i, quantity: i.quantity + (action.payload.quantity ?? 1) }
-              : i
-          ),
-        };
-      }
+    case "SET_LOADING":
+      return { ...state, loading: action.payload };
+
+    case "SET_ERROR":
+      return { ...state, error: action.payload, loading: false };
+
+    case "SET_CART": {
+      const data = action.payload;
       return {
         ...state,
-        items: [...state.items, { ...action.payload, quantity: action.payload.quantity ?? 1 }],
+        items   : (data.items ?? []).map(normaliseItem),
+        subtotal: parseFloat(data.subtotal ?? 0),
+        total   : parseFloat(data.total   ?? 0),
+        discount: parseFloat(data.discount ?? 0),
+        currency: data.currency ?? "",
+        coupon  : data.coupon   ?? null,
+        loading : false,
+        error   : null,
       };
     }
-    case "REMOVE_ITEM":
-      return { ...state, items: state.items.filter((i) => i.id !== action.payload) };
-    case "UPDATE_QUANTITY":
-      return {
-        ...state,
-        items: state.items.map((i) =>
-          i.id === action.payload.id ? { ...i, quantity: action.payload.quantity } : i
-        ),
-      };
-    case "CLEAR_CART":
-      return initialState;
+
+    case "CLEAR_LOCAL":
+      return { ...initialState };
+
     default:
       return state;
   }
@@ -44,16 +77,131 @@ function cartReducer(state, action) {
 export function CartProvider({ children }) {
   const [state, dispatch] = useReducer(cartReducer, initialState);
 
+  /* ── Derived values ─────────────────────────────────────────────── */
   const itemCount = state.items.reduce((sum, i) => sum + i.quantity, 0);
-  const subtotal = state.items.reduce((sum, i) => sum + i.price * i.quantity, 0);
 
-  const addItem    = (item)                => dispatch({ type: "ADD_ITEM",       payload: item });
-  const removeItem = (id)                  => dispatch({ type: "REMOVE_ITEM",    payload: id });
-  const updateQty  = (id, quantity)        => dispatch({ type: "UPDATE_QUANTITY", payload: { id, quantity } });
-  const clearCart  = ()                    => dispatch({ type: "CLEAR_CART" });
+  /* ── Fetch cart from API ────────────────────────────────────────── */
+  const fetchCart = useCallback(async () => {
+    dispatch({ type: "SET_LOADING", payload: true });
+    try {
+      const json = await apiFetchCart();
+      if (json?.status && json?.data) {
+        dispatch({ type: "SET_CART", payload: json.data });
+      } else {
+        // API returned status:false (e.g. empty / no token yet) → keep empty
+        dispatch({ type: "SET_CART", payload: { items: [], subtotal: 0, total: 0, discount: 0, currency: "" } });
+      }
+    } catch (err) {
+      // No token yet means no cart — treat as empty, don't show error
+      dispatch({ type: "SET_CART", payload: { items: [], subtotal: 0, total: 0, discount: 0, currency: "" } });
+    }
+  }, []);
+
+  // Hydrate cart on first mount
+  useEffect(() => { fetchCart(); }, [fetchCart]);
+
+  /* ── Mutations ──────────────────────────────────────────────────── */
+
+  /**
+   * Add a variant to the cart.
+   * @param {{ variant_id?: number, product_id?: number, quantity?: number }} payload
+   *   Pass variant_id when known (ProductDetails, SkinTypeBundles).
+   *   Pass product_id as fallback when only the product id is available
+   *   (ProductCard, HoverProductCard) — the service will auto-resolve the
+   *   default variant from the product detail endpoint.
+   */
+  const addItem = useCallback(async ({ variant_id, product_id, quantity = 1 }) => {
+    dispatch({ type: "SET_LOADING", payload: true });
+    try {
+      const json = await apiAddCartItem({ variant_id, product_id, quantity });
+      if (json?.data) dispatch({ type: "SET_CART", payload: json.data });
+      dispatch({ type: "SET_LOADING", payload: false });
+      return { success: true };
+    } catch (err) {
+      // Parse the most useful message: prefer API-level message over generic HTTP error
+      const msg = err.apiBody?.message || err.message || "Could not add item to cart";
+      dispatch({ type: "SET_ERROR", payload: msg });
+      return { success: false, error: msg };
+    }
+  }, []);
+
+  /**
+   * Update the quantity of a cart item.
+   * @param {number|string} itemId  — the cart item's id (not variant id)
+   * @param {number}        quantity
+   */
+  const updateQty = useCallback(async (itemId, quantity) => {
+    // Optimistic update
+    dispatch({
+      type   : "SET_CART",
+      payload: {
+        ...state,
+        items: state.items.map((i) =>
+          i.id === itemId ? { ...i, quantity } : i
+        ),
+      },
+    });
+    try {
+      const json = await apiUpdateCartItem(itemId, quantity);
+      if (json?.data) dispatch({ type: "SET_CART", payload: json.data });
+    } catch (err) {
+      // Roll back by re-fetching
+      fetchCart();
+    }
+  }, [state, fetchCart]);
+
+  /**
+   * Remove a single item from the cart.
+   * @param {number|string} itemId
+   */
+  const removeItem = useCallback(async (itemId) => {
+    // Optimistic remove
+    dispatch({
+      type   : "SET_CART",
+      payload: {
+        ...state,
+        items: state.items.filter((i) => i.id !== itemId),
+      },
+    });
+    try {
+      const json = await apiRemoveCartItem(itemId);
+      if (json?.data) dispatch({ type: "SET_CART", payload: json.data });
+    } catch (err) {
+      fetchCart();
+    }
+  }, [state, fetchCart]);
+
+  /**
+   * Clear the entire cart.
+   */
+  const clearCart = useCallback(async () => {
+    dispatch({ type: "CLEAR_LOCAL" });
+    try {
+      await apiClearCart();
+    } catch {
+      // Best-effort; local state already cleared
+    }
+  }, []);
 
   return (
-    <CartContext.Provider value={{ items: state.items, itemCount, subtotal, addItem, removeItem, updateQty, clearCart }}>
+    <CartContext.Provider
+      value={{
+        items    : state.items,
+        itemCount,
+        subtotal : state.subtotal,
+        total    : state.total,
+        discount : state.discount,
+        currency : state.currency,
+        coupon   : state.coupon,
+        loading  : state.loading,
+        error    : state.error,
+        addItem,
+        removeItem,
+        updateQty,
+        clearCart,
+        fetchCart,
+      }}
+    >
       {children}
     </CartContext.Provider>
   );

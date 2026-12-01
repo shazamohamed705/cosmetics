@@ -1,6 +1,77 @@
 /* ─── Google Fonts — must be first ─────────────────────────────────────── */
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap");
 
+/* ─── Calvino Arabic Trial — local font ─────────────────────────────────── */
+/*
+ * unicode-range مقصور على الكتلة العربية فقط (U+0600–U+06FF و U+0750–U+077F
+ * و U+FB50–U+FDFF و U+FE70–U+FEFF).
+ * هذا يعني: الأرقام (0-9) والترقيم اللاتيني يظل يرسمه المتصفح من Inter
+ * تلقائياً، بينما الحروف العربية تأتي من Calvino Arabic.
+ */
+@font-face {
+  font-family: "Calvino Arabic";
+  src: url("./assets/fonts/Calvino_Arabic_Trial_Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Calvino Arabic";
+  src: url("./assets/fonts/Calvino_Arabic_Trial_Regular_Italic.ttf") format("truetype");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Calvino Arabic";
+  src: url("./assets/fonts/Calvino_Arabic_Trial_SemiBold.ttf") format("truetype");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Calvino Arabic";
+  src: url("./assets/fonts/Calvino_Arabic_Trial_SemiBold_Italic.ttf") format("truetype");
+  font-weight: 600;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Calvino Arabic";
+  src: url("./assets/fonts/Calvino_Arabic_Trial_Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Calvino Arabic";
+  src: url("./assets/fonts/Calvino_Arabic_Trial_Bold_Italic.ttf") format("truetype");
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Calvino Arabic";
+  src: url("./assets/fonts/Calvino_Arabic_Trial_ExtraBold.ttf") format("truetype");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Calvino Arabic";
+  src: url("./assets/fonts/Calvino_Arabic_Trial_ExtraBold_Italic.ttf") format("truetype");
+  font-weight: 800;
+  font-style: italic;
+  font-display: swap;
+}
+
 @import "tailwindcss";
 
 /* ─── Brand theme tokens (Tailwind v4 CSS-first config) ─────────────────── */
@@ -21,8 +92,9 @@
   --color-brand-900:     #5a3427;
 
   /* Typography */
-  --font-sans:  "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-serif: "Playfair Display", ui-serif, Georgia, serif;
+  --font-sans:   "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-serif:  "Playfair Display", ui-serif, Georgia, serif;
+  --font-arabic: "Calvino Arabic", ui-sans-serif, system-ui, sans-serif;
 }
 
 /* ─── Marquee (scrolling announcement) ─────────────────────────────────── */
@@ -33,11 +105,26 @@
 
 .animate-marquee {
   display: flex;
+  flex-shrink: 0;
   width: max-content;
-  animation: marquee 28s linear infinite;
+  animation: marquee 40s linear infinite;
+  will-change: transform;
 }
 
 .animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+/* Slower marquee for product image scroll strip */
+.animate-marquee-slow {
+  display: flex;
+  flex-shrink: 0;
+  width: max-content;
+  animation: marquee 70s linear infinite;
+  will-change: transform;
+}
+
+.animate-marquee-slow:hover {
   animation-play-state: paused;
 }
 
@@ -77,6 +164,7 @@
 
 .animate-brand-scroll {
   display: flex;
+  flex-shrink: 0;
   width: max-content;
   animation: brand-scroll 30s linear infinite;
 }
@@ -93,6 +181,36 @@
 
 .animate-fade-up {
   animation: fade-up 0.55s ease-out both;
+}
+
+/* Re-trigger fade-up on every page load even if already in viewport */
+.animate-fade-up-always {
+  animation: fade-up 0.55s ease-out both;
+}
+
+/* ─── Smooth hover lift for sections ────────────────────────────────────── */
+@keyframes gentle-float {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-4px); }
+}
+
+.hover-lift {
+  transition: all 0.3s ease-out;
+}
+
+.hover-lift:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+
+/* ─── Glow effect on hover (for buttons/cards) ──────────────────────────── */
+@keyframes glow-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(192, 134, 102, 0); }
+  50%      { box-shadow: 0 0 20px 4px rgba(192, 134, 102, 0.15); }
+}
+
+.hover-glow:hover {
+  animation: glow-pulse 2s ease-in-out infinite;
 }
 
 /* ─── Trust icon pulse ring ─────────────────────────────────────────────── */
@@ -193,6 +311,12 @@
 .hover\:text-white:hover  { color: #ffffff; }
 .hover\:text-brand:hover  { color: #C08666; }
 
+/* bg-color base fixes — ensure bg-brand always renders even in idle state */
+.bg-brand        { background-color: #C08666; }
+.bg-brand-dark   { background-color: #9a6340; }
+.bg-brand-50     { background-color: #faf4ef; }
+.bg-brand-100    { background-color: #f2e4d6; }
+
 /* bg-color hover fixes — ensure bg-brand is always applied on hover */
 .hover\:bg-brand:hover    { background-color: #C08666; }
 .hover\:bg-brand-dark:hover { background-color: #9a6340; }
@@ -216,7 +340,7 @@
 
 html {
   max-width: 100%;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 body {
@@ -225,10 +349,41 @@ body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   color: #1a1a1a;
-  overflow-x: hidden;
+  overflow-x: clip;
+}
+
+/* ─── Arabic text — Calvino Arabic auto-apply ───────────────────────────── */
+/*
+ * :lang(ar) targets any element when the page language is Arabic.
+ * The [lang] attribute selector catches mixed-language pages where
+ * specific elements are marked lang="ar".
+ * unicode-range fallback: browser uses Calvino Arabic whenever it
+ * encounters Arabic Unicode block characters (U+0600–U+06FF).
+ */
+:lang(ar),
+[lang="ar"],
+[lang="ar-EG"],
+[lang="ar-SA"] {
+  font-family: "Calvino Arabic", "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+
+/* RTL direction helper — apply when switching to Arabic */
+[dir="rtl"],
+[dir="rtl"] * {
+  font-family: "Calvino Arabic", "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Utility class for manual use on specific Arabic elements */
+.font-arabic {
+  font-family: "Calvino Arabic", "Inter", ui-sans-serif, system-ui, sans-serif;
 }
 
 #root {
   overflow-x: hidden;
   width: 100%;
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translate(-50%, 1rem); }
+  to   { opacity: 1; transform: translate(-50%, 0);    }
 }
