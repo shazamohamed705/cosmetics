@@ -1,118 +1,146 @@
 import { useEffect, useRef, useState } from "react";
-import Container from "../ui/Container";
 import { useLang } from "../../context/LanguageContext";
 
-/* ── Icons ───────────────────────────────────────────────────────────────── */
 function IconAuthentic() {
   return (
-    <svg viewBox="0 0 40 40" fill="none" className="w-8 h-8" aria-hidden="true">
-      <circle cx="20" cy="16" r="7" stroke="currentColor" strokeWidth="1.5"/>
-      <path d="M8 36c0-6.627 5.373-12 12-12s12 5.373 12 12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
-      <path d="M16 16l2.5 2.5L24 13" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+    <svg viewBox="0 0 48 48" fill="none" className="w-7 h-7" aria-hidden="true">
+      <circle cx="24" cy="19" r="9" stroke="currentColor" strokeWidth="1.5"/>
+      <path d="M9 43c0-8.284 6.716-15 15-15s15 6.716 15 15" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+      <path d="M19 19l3 3L28 15" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
     </svg>
   );
 }
 function IconDelivery() {
   return (
-    <svg viewBox="0 0 40 40" fill="none" className="w-8 h-8" aria-hidden="true">
-      <rect x="3" y="13" width="22" height="14" rx="2" stroke="currentColor" strokeWidth="1.5"/>
-      <path d="M25 18h6l4 5v4h-10V18z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round"/>
-      <circle cx="10" cy="29" r="2.5" stroke="currentColor" strokeWidth="1.5"/>
-      <circle cx="30" cy="29" r="2.5" stroke="currentColor" strokeWidth="1.5"/>
+    <svg viewBox="0 0 48 48" fill="none" className="w-7 h-7" aria-hidden="true">
+      <rect x="3" y="15" width="27" height="17" rx="2" stroke="currentColor" strokeWidth="1.5"/>
+      <path d="M30 21h8l5 7v6H30V21z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round"/>
+      <circle cx="11" cy="34" r="3" stroke="currentColor" strokeWidth="1.5"/>
+      <circle cx="37" cy="34" r="3" stroke="currentColor" strokeWidth="1.5"/>
     </svg>
   );
 }
 function IconSecure() {
   return (
-    <svg viewBox="0 0 40 40" fill="none" className="w-8 h-8" aria-hidden="true">
-      <path d="M20 4l14 5v10c0 8-6 14-14 17C12 33 6 27 6 19V9l14-5z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round"/>
-      <path d="M14 20l4 4 8-8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+    <svg viewBox="0 0 48 48" fill="none" className="w-7 h-7" aria-hidden="true">
+      <path d="M24 4l17 6v13c0 10-7 17-17 21C14 40 7 33 7 23V10l17-6z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round"/>
+      <path d="M17 24l5 5 9-10" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
     </svg>
   );
 }
 function IconLoyalty() {
   return (
-    <svg viewBox="0 0 40 40" fill="none" className="w-8 h-8" aria-hidden="true">
-      <rect x="5" y="16" width="30" height="18" rx="2" stroke="currentColor" strokeWidth="1.5"/>
-      <path d="M5 22h30" stroke="currentColor" strokeWidth="1.5"/>
-      <path d="M20 16v-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
-      <path d="M14 16c0-3 2-6 6-6s6 3 6 6" stroke="currentColor" strokeWidth="1.5"/>
-      <path d="M20 22v8M16 26h8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+    <svg viewBox="0 0 48 48" fill="none" className="w-7 h-7" aria-hidden="true">
+      <rect x="6" y="20" width="36" height="22" rx="2" stroke="currentColor" strokeWidth="1.5"/>
+      <path d="M6 28h36" stroke="currentColor" strokeWidth="1.5"/>
+      <path d="M24 20v-5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+      <path d="M17 20c0-3.866 3.134-7 7-7s7 3.134 7 7" stroke="currentColor" strokeWidth="1.5"/>
+      <path d="M24 28v9M19 32h10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
     </svg>
   );
 }
 function IconSupport() {
   return (
-    <svg viewBox="0 0 40 40" fill="none" className="w-8 h-8" aria-hidden="true">
-      <path d="M8 22c0-6.627 5.373-12 12-12s12 5.373 12 12v2" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
-      <rect x="6" y="22" width="5" height="8" rx="2" stroke="currentColor" strokeWidth="1.5"/>
-      <rect x="29" y="22" width="5" height="8" rx="2" stroke="currentColor" strokeWidth="1.5"/>
-      <path d="M34 30c0 3.314-6.268 6-14 6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+    <svg viewBox="0 0 48 48" fill="none" className="w-7 h-7" aria-hidden="true">
+      <path d="M9 27c0-8.284 6.716-15 15-15s15 6.716 15 15v2" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+      <rect x="7" y="27" width="6" height="10" rx="2" stroke="currentColor" strokeWidth="1.5"/>
+      <rect x="35" y="27" width="6" height="10" rx="2" stroke="currentColor" strokeWidth="1.5"/>
+      <path d="M41 37c0 4-7.163 7-17 7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
     </svg>
   );
 }
 
 const TRUST_ITEMS = {
   en: [
-    { id: 1, Icon: IconAuthentic, label: "100% AUTHENTIC",    desc: "Genuine K-Beauty products sourced from Korea" },
-    { id: 2, Icon: IconDelivery,  label: "FAST UAE DELIVERY", desc: "Quick & reliable delivery across UAE" },
-    { id: 3, Icon: IconSecure,    label: "SECURE PAYMENTS",   desc: "Safe & encrypted checkout" },
-    { id: 4, Icon: IconLoyalty,   label: "LOYALTY REWARDS",   desc: "Earn points & enjoy exclusive member benefits" },
-    { id: 5, Icon: IconSupport,   label: "DEDICATED SUPPORT", desc: "We're here to help you anytime" },
+    { id: 1, Icon: IconAuthentic, label: "100% Authentic",    desc: "Genuine K-Beauty products sourced from Korea" },
+    { id: 2, Icon: IconDelivery,  label: "Fast UAE Delivery", desc: "Quick & reliable delivery across UAE" },
+    { id: 3, Icon: IconSecure,    label: "Secure Payments",   desc: "Safe & encrypted checkout" },
+    { id: 4, Icon: IconLoyalty,   label: "Loyalty Rewards",   desc: "Earn points & enjoy exclusive member benefits" },
+    { id: 5, Icon: IconSupport,   label: "Dedicated Support", desc: "We're here to help you anytime" },
   ],
   ar: [
-    { id: 1, Icon: IconAuthentic, label: "100% أصلي",          desc: "منتجات K-Beauty أصلية مصدرها كوريا" },
-    { id: 2, Icon: IconDelivery,  label: "توصيل سريع",         desc: "توصيل سريع وموثوق في جميع أنحاء الإمارات" },
-    { id: 3, Icon: IconSecure,    label: "دفع آمن",             desc: "دفع مشفّر وآمن" },
-    { id: 4, Icon: IconLoyalty,   label: "مكافآت الولاء",      desc: "اكسب نقاطاً واستمتع بمزايا حصرية" },
-    { id: 5, Icon: IconSupport,   label: "دعم مخصص",           desc: "نحن هنا لمساعدتك في أي وقت" },
+    { id: 1, Icon: IconAuthentic, label: "100% أصلي",        desc: "منتجات K-Beauty أصلية مصدرها كوريا" },
+    { id: 2, Icon: IconDelivery,  label: "توصيل سريع",       desc: "توصيل سريع وموثوق في جميع أنحاء الإمارات" },
+    { id: 3, Icon: IconSecure,    label: "دفع آمن",           desc: "دفع مشفّر وآمن" },
+    { id: 4, Icon: IconLoyalty,   label: "مكافآت الولاء",    desc: "اكسب نقاطاً واستمتع بمزايا حصرية" },
+    { id: 5, Icon: IconSupport,   label: "دعم مخصص",         desc: "نحن هنا لمساعدتك في أي وقت" },
   ],
 };
 
-function useFadeUp() {
-  const ref = useRef(null);
-  const [vis, setVis] = useState(false);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    if (rect.top < window.innerHeight) { setVis(true); return; }
-    const obs = new IntersectionObserver(
-      ([e]) => { if (e.isIntersecting) { setVis(true); obs.disconnect(); } },
-      { threshold: 0.1 }
-    );
-    obs.observe(el);
-    return () => obs.disconnect();
-  }, []);
-  return [ref, vis];
-}
-
 export default function TrustBar() {
-  const [ref, vis] = useFadeUp();
   const { lang } = useLang();
   const items = TRUST_ITEMS[lang] ?? TRUST_ITEMS.ar;
 
+  const ref = useRef(null);
+  const [visItems, setVisItems] = useState([]);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          // Stagger each item in
+          items.forEach((_, i) => {
+            setTimeout(() => {
+              setVisItems(prev => [...new Set([...prev, i])]);
+            }, i * 100);
+          });
+          obs.disconnect();
+        }
+      },
+      { threshold: 0.15 }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [items]);
+
   return (
-    <section id="trust" ref={ref} className="py-10 bg-white border-y border-gray-100">
-      <Container>
-        <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-5 divide-y lg:divide-y-0 lg:divide-x divide-gray-100">
+    <section id="trust" ref={ref} className="py-12 bg-white border-y border-gray-100 overflow-hidden">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-px bg-gray-100 rounded-sm overflow-hidden">
           {items.map((item, i) => (
             <div
               key={item.id}
-              className={`flex flex-col items-center text-center gap-3 px-6 py-4 ${vis ? "animate-fade-up" : "opacity-0"}`}
-              style={{ animationDelay: `${i * 80}ms` }}
+              className={`
+                group relative flex flex-col items-center text-center gap-3 px-4 py-7
+                bg-white hover:bg-gray-50
+                transition-all duration-500 ease-out cursor-default
+                ${visItems.includes(i)
+                  ? "opacity-100 translate-y-0"
+                  : "opacity-0 translate-y-6"}
+              `}
             >
-              <div className="text-gray-700">
-                <item.Icon />
+              {/* Icon with animated circle */}
+              <div className="relative">
+                <div className="
+                  w-14 h-14 rounded-full
+                  flex items-center justify-center
+                  bg-gray-50 group-hover:bg-brand/10
+                  border border-gray-100 group-hover:border-brand/20
+                  transition-all duration-300
+                  group-hover:scale-110
+                ">
+                  <span className="text-gray-600 group-hover:text-brand transition-colors duration-300">
+                    <item.Icon />
+                  </span>
+                </div>
+                {/* Ping animation dot */}
+                <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-brand/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
               </div>
+
               <div>
-                <p className="text-sm font-bold tracking-[0.12em] text-gray-900 uppercase">{item.label}</p>
-                <p className="text-xs text-gray-500 mt-1 leading-snug">{item.desc}</p>
+                <p className="text-xs font-bold tracking-wide text-gray-900 uppercase mb-1" dir="ltr">
+                  {item.label}
+                </p>
+                <p className="text-xs text-gray-500 leading-relaxed">
+                  {item.desc}
+                </p>
               </div>
             </div>
           ))}
         </div>
-      </Container>
+      </div>
     </section>
   );
 }

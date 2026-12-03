@@ -3,12 +3,20 @@ import { Link, useParams } from "react-router-dom";
 import Container from "../components/ui/Container";
 import { apiFetch } from "../services/api";
 import { useLangPath } from "../hooks/useLangPath";
+import { useLang } from "../context/LanguageContext";
+
+const T = {
+  en: { notFound: "Post not found.", backHome: "← Back to Home", author: "Author", blog: "Blog" },
+  ar: { notFound: "المقال غير موجود.", backHome: "→ العودة للرئيسية", author: "الكاتب", blog: "المدونة" },
+};
 
 const isDefaultImg = (url) => !url || url.includes("default.png");
 
 export default function BlogPost() {
   const lp = useLangPath();
   const { id } = useParams();
+  const { lang } = useLang();
+  const t = T[lang] ?? T.ar;
 
   const [post,    setPost]    = useState(null);
   const [loading, setLoading] = useState(true);
@@ -41,8 +49,8 @@ export default function BlogPost() {
         <section className="py-20">
           <Container>
             <div className="text-center">
-              <p className="text-gray-500 mb-4">Post not found.</p>
-              <Link to={lp("/")} className="text-brand underline text-sm">← Back to Home</Link>
+              <p className="text-gray-500 mb-4">{t.notFound}</p>
+              <Link to={lp("/")} className="text-brand underline text-sm">{t.backHome}</Link>
             </div>
           </Container>
         </section>
@@ -73,9 +81,9 @@ export default function BlogPost() {
 
             {/* Breadcrumb */}
             <nav className="text-xs text-gray-400 flex items-center gap-1.5 mb-8" aria-label="Breadcrumb">
-              <Link to={lp("/")} className="hover:text-brand transition-colors">Home</Link>
+              <Link to={lp("/")} className="hover:text-brand transition-colors">{lang === "ar" ? "الرئيسية" : "Home"}</Link>
               <span>/</span>
-              <Link to={lp("/")} className="hover:text-brand transition-colors">Blog</Link>
+              <Link to={lp("/blog")} className="hover:text-brand transition-colors">{t.blog}</Link>
               <span>/</span>
               <span className="text-gray-600 line-clamp-1">{post.title}</span>
             </nav>
@@ -109,7 +117,7 @@ export default function BlogPost() {
                 )}
                 <div>
                   <p className="text-sm font-semibold text-gray-800 capitalize">{author}</p>
-                  <p className="text-xs text-gray-400">Author</p>
+                  <p className="text-xs text-gray-400">{t.author}</p>
                 </div>
               </div>
             )}
@@ -132,13 +140,13 @@ export default function BlogPost() {
             {/* Back link */}
             <div className="mt-14 pt-8 border-t border-gray-100">
               <Link
-                to={lp("/")}
+                to={lp("/blog")}
                 className="inline-flex items-center gap-2 text-sm font-medium text-gray-500 hover:text-brand transition-colors"
               >
                 <svg viewBox="0 0 16 16" fill="none" className="w-3.5 h-3.5" aria-hidden="true">
                   <path d="M10 4L6 8l4 4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/>
                 </svg>
-                Back to Home
+                {t.backHome}
               </Link>
             </div>
 

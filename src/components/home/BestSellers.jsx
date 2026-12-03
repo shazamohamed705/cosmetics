@@ -35,7 +35,7 @@ function useFadeUp() {
 
 function SkeletonCard() {
   return (
-    <div className="snap-start shrink-0 w-[220px] sm:w-[240px] md:w-[260px] rounded-sm overflow-hidden border border-gray-100 bg-white">
+    <div className="snap-start shrink-0 w-[160px] sm:w-[200px] md:w-[240px] rounded-sm overflow-hidden border border-gray-100 bg-white">
       <div className="aspect-square bg-gray-100 animate-pulse" />
       <div className="p-3 space-y-2">
         <div className="h-2.5 bg-gray-100 rounded animate-pulse w-1/3" />
@@ -149,7 +149,7 @@ export default function BestSellers() {
               : products.map((p, i) => (
                   <div
                     key={p.id}
-                    className="snap-start shrink-0 w-[220px] sm:w-[240px] md:w-[260px]"
+                    className="snap-start shrink-0 w-[160px] sm:w-[200px] md:w-[240px]"
                     style={vis ? { animation: "card-in 0.4s ease-out both", animationDelay: `${i * 50}ms` } : { opacity: 0 }}
                   >
                     <ProductCard {...p} />

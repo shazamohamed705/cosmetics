@@ -112,7 +112,7 @@ function Card({ children, className = "" }) {
 function CardLabel({ icon: Icon, label }) {
   return (
     <div className="flex items-center gap-2 mb-3">
-      {Icon && <Icon size={15} className="text-[#C08666]" />}
+      {Icon && <Icon size={15} className="text-[#B7CFEB]" />}
       <span className="text-xs font-semibold uppercase tracking-wide text-gray-400">{label}</span>
     </div>
   );
@@ -158,7 +158,7 @@ export default function OrderTracking() {
       <main id="main-content" tabIndex={-1}>
         <section className="min-h-[60vh] flex items-center justify-center">
           <div className="text-center">
-            <div className="w-10 h-10 border-4 border-[#C08666]/30 border-t-[#C08666] rounded-full animate-spin mx-auto mb-4" />
+            <div className="w-10 h-10 border-4 border-[#B7CFEB]/30 border-t-[#B7CFEB] rounded-full animate-spin mx-auto mb-4" />
             <p className="text-sm text-gray-400">{tr.loading}</p>
           </div>
         </section>
@@ -176,7 +176,7 @@ export default function OrderTracking() {
             <p className="text-gray-500 mb-6">{error || tr.notFound}</p>
             <Link
               to={lp("/account?tab=orders")}
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#C08666] text-white rounded-xl text-sm font-medium hover:bg-[#9a6340] transition"
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#B7CFEB] text-white rounded-xl text-sm font-medium hover:bg-[#8aaecc] transition"
             >
               {isRtl ? <ArrowRight size={14} /> : <ChevronLeft size={14} />}
               {tr.back}
@@ -223,8 +223,8 @@ export default function OrderTracking() {
             <Card className="md:col-span-2 lg:col-span-3">
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 bg-[#C08666]/10 rounded-xl flex items-center justify-center flex-shrink-0">
-                    <Truck size={22} className="text-[#C08666]" />
+                  <div className="w-12 h-12 bg-[#B7CFEB]/10 rounded-xl flex items-center justify-center flex-shrink-0">
+                    <Truck size={22} className="text-[#B7CFEB]" />
                   </div>
                   <div>
                     <p className="text-xs text-gray-400 mb-0.5">{tr.trackingCode}</p>
@@ -240,7 +240,7 @@ export default function OrderTracking() {
                     href={order.tracking_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#C08666] hover:bg-[#9a6340] text-white rounded-xl text-sm font-medium transition"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#B7CFEB] hover:bg-[#8aaecc] text-white rounded-xl text-sm font-medium transition"
                   >
                     <ExternalLink size={14} />
                     {tr.trackExternal}
@@ -275,14 +275,14 @@ export default function OrderTracking() {
               <CardLabel icon={User} label={tr.driver} />
               {order.driver ? (
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 bg-[#C08666]/10 rounded-full flex items-center justify-center flex-shrink-0">
-                    <User size={16} className="text-[#C08666]" />
+                  <div className="w-9 h-9 bg-[#B7CFEB]/10 rounded-full flex items-center justify-center flex-shrink-0">
+                    <User size={16} className="text-[#B7CFEB]" />
                   </div>
                   <div>
                     <p className="text-sm font-semibold text-gray-800">{order.driver.name ?? order.driver}</p>
                     {order.driver.phone && (
                       <a href={`tel:${order.driver.phone}`}
-                        className="text-xs text-[#C08666] hover:underline flex items-center gap-1 mt-0.5">
+                        className="text-xs text-[#B7CFEB] hover:underline flex items-center gap-1 mt-0.5">
                         <Phone size={11} /> {order.driver.phone}
                       </a>
                     )}
@@ -301,7 +301,7 @@ export default function OrderTracking() {
                   {order.items.map((item, i) => (
                     <li key={i} className="flex items-center justify-between gap-3 text-sm">
                       <div className="flex items-center gap-2 min-w-0">
-                        <span className="w-5 h-5 rounded-full bg-[#C08666]/10 text-[#C08666] text-[10px] font-bold flex items-center justify-center flex-shrink-0">
+                        <span className="w-5 h-5 rounded-full bg-[#B7CFEB]/10 text-[#B7CFEB] text-[10px] font-bold flex items-center justify-center flex-shrink-0">
                           {item.quantity}
                         </span>
                         <span className="text-gray-800 truncate">{item.name}</span>

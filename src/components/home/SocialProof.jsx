@@ -300,7 +300,7 @@ function RealMoments() {
     );
   }
 
-  if (!mediaItems.length) return null;
+  if (!loading && !mediaItems.length) return null;
 
   // Layout: first 2 items tall (3/4), rest square
   const [first, second, ...rest] = mediaItems;
@@ -395,7 +395,7 @@ function ReviewCardCarousel({ r }) {
 
   return (
     <article className="snap-start shrink-0 w-[260px] sm:w-[280px] md:w-auto
-      bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-gray-100 flex flex-col gap-3">
+      bg-white rounded-2xl p-4 sm:p-5 shadow-md border border-gray-300 flex flex-col gap-3">
       <div className="flex gap-1">
         {Array.from({ length: 5 }).map((_, i) => (
           <Star key={i} size={14} className={i < rating ? "fill-amber-400 text-amber-400" : "fill-gray-200 text-gray-200"} />
@@ -450,7 +450,10 @@ function ReviewsCarousel() {
         <div className="text-center mb-10">
           <p className="text-xs uppercase tracking-[0.2em] text-brand font-semibold mb-3">{tr.reviewsEyebrow}</p>
           <h2 className="font-serif text-3xl md:text-4xl font-semibold text-gray-900">
-            {tr.reviewsHeading}
+            {lang === "ar"
+              ? <>تقييم <span dir="ltr" className="inline-block">4.8/5</span> من آلاف العملاء السعداء</>
+              : tr.reviewsHeading
+            }
           </h2>
         </div>
 
@@ -479,7 +482,7 @@ function ReviewsCarousel() {
               onClick={() => setStart((s) => Math.max(0, s - 1))}
               disabled={!canPrev}
               aria-label="Previous reviews"
-              className="flex-none w-9 h-9 rounded-full border border-gray-300 flex items-center justify-center text-gray-500 hover:border-brand hover:text-brand disabled:opacity-25 disabled:pointer-events-none transition-colors"
+              className="flex-none w-9 h-9 rounded-full border-2 border-gray-400 flex items-center justify-center text-gray-700 hover:border-brand hover:text-brand disabled:opacity-25 disabled:pointer-events-none transition-colors"
             >
               <ChevronLeft size={18} />
             </button>
@@ -498,7 +501,7 @@ function ReviewsCarousel() {
               onClick={() => setStart((s) => Math.min(reviews.length - VISIBLE, s + 1))}
               disabled={!canNext}
               aria-label="Next reviews"
-              className="flex-none w-9 h-9 rounded-full border border-gray-300 flex items-center justify-center text-gray-500 hover:border-brand hover:text-brand disabled:opacity-25 disabled:pointer-events-none transition-colors"
+              className="flex-none w-9 h-9 rounded-full border-2 border-gray-400 flex items-center justify-center text-gray-700 hover:border-brand hover:text-brand disabled:opacity-25 disabled:pointer-events-none transition-colors"
             >
               <ChevronRight size={18} />
             </button>
@@ -510,7 +513,8 @@ function ReviewsCarousel() {
           <div className="mt-10 text-center">
             <Link
               to={lp("/collections/best-sellers")}
-              className="inline-block bg-[#C08666] text-white font-medium text-sm px-8 py-3.5 rounded hover:bg-gray-900 transition-colors"
+              className="inline-block text-gray-900 font-medium text-sm px-8 py-3.5 rounded hover:bg-gray-900 hover:text-white transition-colors"
+              style={{ backgroundColor: "#B7CFEB" }}
             >
               {tr.reviewsCta}
             </Link>
@@ -526,8 +530,10 @@ function ReviewsCarousel() {
 ══════════════════════════════════════════════════════════════════════════ */
 export default function SocialProof() {
   return (
-    <div style={{ backgroundColor: "#F9F5F0" }}>
-      <RealMoments />
+    <div style={{ backgroundColor: "#ffffff" }}>
+      <div style={{ backgroundColor: "rgba(183, 207, 235, 0.10)" }}>
+        <RealMoments />
+      </div>
       <ReviewsCarousel />
     </div>
   );

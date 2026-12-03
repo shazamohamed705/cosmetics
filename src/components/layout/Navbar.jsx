@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
-import { Menu, Search, User, ShoppingBag, LogOut, LayoutDashboard, ChevronDown } from "lucide-react";
+import { Menu, Search, User, ShoppingBag, LogOut, LayoutDashboard, ChevronDown, Package } from "lucide-react";
 import Logo            from "./Logo";
 import MobileDrawer    from "./MobileDrawer";
 import SearchOverlay   from "./SearchOverlay";
@@ -90,7 +90,7 @@ export default function Navbar() {
       >
         <nav
           aria-label="Main navigation"
-          className={`max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 h-16 min-h-[64px] flex items-center gap-4 ${lang === "ar" ? "font-arabic" : ""}`}
+          className={`max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 h-16 min-h-[64px] flex items-center gap-1 ${lang === "ar" ? "font-arabic" : ""}`}
         >
           {/* ── Mobile: hamburger ─────────────────────── */}
           <button
@@ -111,7 +111,7 @@ export default function Navbar() {
           </div>
 
           {/* ── Desktop: nav links (fill remaining space) */}
-          <ul className="hidden lg:flex flex-1 items-center gap-3 xl:gap-5 list-none m-0 p-0">
+          <ul className="hidden lg:flex flex-1 items-center justify-start gap-3 xl:gap-4 list-none m-0 p-0 ps-4">
             {catsLoading
               ? Array.from({ length: 5 }).map((_, i) => (
                   <li key={i}>
@@ -210,7 +210,14 @@ export default function Navbar() {
                         className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-brand-50 hover:text-brand transition-colors"
                       >
                         <LayoutDashboard size={15} />
-                        Dashboard
+                        {lang === "ar" ? "لوحة التحكم" : "Dashboard"}
+                      </button>
+                      <button
+                        onClick={() => { navigate(lp("/account?tab=orders")); setUserMenuOpen(false); }}
+                        className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-brand-50 hover:text-brand transition-colors"
+                      >
+                        <Package size={15} />
+                        {lang === "ar" ? "تتبع طلباتي" : "My Orders"}
                       </button>
                       <div className="h-px bg-gray-100 mx-3 my-1" />
                       <button
@@ -218,7 +225,7 @@ export default function Navbar() {
                         className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-red-500 hover:bg-red-50 transition-colors"
                       >
                         <LogOut size={15} />
-                        Sign Out
+                        {lang === "ar" ? "تسجيل الخروج" : "Sign Out"}
                       </button>
                     </div>
                   </div>

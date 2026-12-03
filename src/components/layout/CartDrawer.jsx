@@ -2,9 +2,9 @@ import { useEffect } from "react";
 import { X, Trash2, ShoppingBag } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useCart } from "../../context/CartContext";
-import { useCurrency } from "../../context/CurrencyContext";
 import { useLang } from "../../context/LanguageContext";
 import { useLangPath } from "../../hooks/useLangPath";
+import Price from "../ui/Price";
 
 const T = {
   ar: {
@@ -41,7 +41,6 @@ const T = {
 
 export default function CartDrawer({ open, onClose }) {
   const { items, subtotal, total, removeItem, updateQty, clearCart, loading } = useCart();
-  const { formatPrice } = useCurrency();
   const { lang } = useLang();
   const lp = useLangPath();
   const tr = T[lang] ?? T.ar;
@@ -125,7 +124,7 @@ export default function CartDrawer({ open, onClose }) {
                   {/* Info */}
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium text-gray-900 truncate leading-snug">{item.name}</p>
-                    <p className="text-sm text-brand mt-0.5">{formatPrice(item.price)}</p>
+                    <p className="text-sm text-brand mt-0.5 price" dir="ltr"><Price amount={item.price} /></p>
 
                     <div className="flex items-center gap-2 mt-2">
                       {/* Qty controls */}
@@ -171,7 +170,7 @@ export default function CartDrawer({ open, onClose }) {
             {/* Total */}
             <div className="flex justify-between items-center text-sm">
               <span className="text-gray-500">{tr.total}</span>
-              <span className="font-semibold text-gray-900">{formatPrice(total || subtotal)}</span>
+              <Price amount={total || subtotal} className="font-semibold text-gray-900" />
             </div>
             <p className="text-xs text-green-600 font-medium">{tr.freeShipping}</p>
 
@@ -179,7 +178,8 @@ export default function CartDrawer({ open, onClose }) {
             <Link
               to={lp("/checkout")}
               onClick={onClose}
-              className="block w-full bg-[#C08666] text-white text-center py-3 rounded-xl text-sm font-semibold uppercase tracking-wide hover:bg-[#9a6340] transition-colors"
+              className="block w-full text-gray-900 text-center py-3 rounded-xl text-sm font-semibold uppercase tracking-wide transition-colors"
+              style={{ backgroundColor: "#B7CFEB" }}
             >
               {tr.checkout}
             </Link>

@@ -6,13 +6,14 @@ const CurrencyContext = createContext(null);
 export function CurrencyProvider({ children }) {
   const [currency, setCurrency] = useState(SITE_CONFIG.defaultCurrency);
 
-  /** Format a numeric price in the selected currency */
+  /**
+   * Format a numeric price — always uses Western (ASCII) digits.
+   * Returns plain text; wrap in <span dir="ltr"> at render site.
+   */
   function formatPrice(amount) {
-    return new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency,
-      minimumFractionDigits: 2,
-    }).format(amount);
+    const num = Number(amount) || 0;
+    const formatted = num.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    return currency + " " + formatted;
   }
 
   return (

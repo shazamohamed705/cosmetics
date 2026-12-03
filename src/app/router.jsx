@@ -9,6 +9,7 @@ import Account         from "../pages/Account";
 import About           from "../pages/About";
 import Contact         from "../pages/Contact";
 import BlogPost        from "../pages/BlogPost";
+import BlogList        from "../pages/BlogList";
 import PolicyPage      from "../pages/PolicyPage";
 import OrderTracking   from "../pages/OrderTracking";
 import Offers          from "../pages/Offers";
@@ -36,6 +37,7 @@ const pageRoutes = [
   { path: "about",                         element: <About /> },
   { path: "contact",                       element: <Contact /> },
   { path: "blog/:id",                      element: <BlogPost /> },
+  { path: "blog",                          element: <BlogList /> },
   { path: "privacy",                       element: <PolicyPage /> },
   { path: "returns",                       element: <PolicyPage /> },
   { path: "shipping",                      element: <PolicyPage /> },

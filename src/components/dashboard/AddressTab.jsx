@@ -52,7 +52,7 @@ const EMPTY = {
 
 /* ── Small reusable field ────────────────────────────────────────────────── */
 function Field({ label, name, value, onChange, required = false, placeholder = "", as = "input", rows = 2 }) {
-  const cls = "w-full border border-gray-200 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#C08666]/40 bg-white";
+  const cls = "w-full border border-gray-200 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#B7CFEB]/40 bg-white";
   return (
     <div>
       <label className="block text-xs font-medium text-gray-600 mb-1">
@@ -89,13 +89,13 @@ function AddressCard({ addr, onEdit, onDelete, onSetDefault, tr }) {
   return (
     <div className={`relative rounded-2xl border p-5 transition ${
       addr.is_default
-        ? "border-[#C08666]/40 bg-[#C08666]/5"
+        ? "border-[#B7CFEB]/40 bg-[#B7CFEB]/5"
         : "border-gray-100 bg-white hover:border-gray-200"
     }`}>
       {/* Default badge */}
       {addr.is_default && (
-        <span className="absolute top-4 end-4 flex items-center gap-1 text-[11px] font-semibold text-[#C08666] bg-[#C08666]/10 px-2.5 py-0.5 rounded-full">
-          <Star size={10} className="fill-[#C08666]" /> Default
+        <span className="absolute top-4 end-4 flex items-center gap-1 text-[11px] font-semibold text-[#B7CFEB] bg-[#B7CFEB]/10 px-2.5 py-0.5 rounded-full">
+          <Star size={10} className="fill-[#B7CFEB]" /> Default
         </span>
       )}
 
@@ -130,7 +130,7 @@ function AddressCard({ addr, onEdit, onDelete, onSetDefault, tr }) {
 
       {/* Actions */}
       <div className="flex items-center gap-3 mt-4 pt-3 border-t border-gray-100">
-        <button onClick={() => onEdit(addr)} className="flex items-center gap-1 text-xs text-[#C08666] font-medium hover:underline">
+        <button onClick={() => onEdit(addr)} className="flex items-center gap-1 text-xs text-[#B7CFEB] font-medium hover:underline">
           <Pencil size={11} /> {tr.edit}
         </button>
         {!addr.is_default && (
@@ -256,7 +256,7 @@ export default function AddressTab() {
   if (loading) {
     return (
       <div className="flex justify-center py-16">
-        <div className="w-8 h-8 border-4 border-[#C08666]/30 border-t-[#C08666] rounded-full animate-spin" />
+        <div className="w-8 h-8 border-4 border-[#B7CFEB]/30 border-t-[#B7CFEB] rounded-full animate-spin" />
       </div>
     );
   }
@@ -267,7 +267,7 @@ export default function AddressTab() {
       <div className="flex items-center justify-between mb-6">
         <h2 className="font-serif text-2xl font-semibold text-gray-900">{tr.heading}</h2>
         {!showForm && (
-          <button onClick={openNew} className="flex items-center gap-2 px-5 py-2.5 bg-[#C08666] hover:bg-[#9a6340] text-white rounded-xl text-sm font-medium transition">
+          <button onClick={openNew} className="flex items-center gap-2 px-5 py-2.5 bg-[#B7CFEB] hover:bg-[#8aaecc] text-white rounded-xl text-sm font-medium transition">
             <Plus size={15} /> {tr.addBtn}
           </button>
         )}
@@ -293,7 +293,7 @@ export default function AddressTab() {
                   return (
                     <button key={l} type="button" onClick={() => setForm((p) => ({ ...p, label: vals[i] }))}
                       className={`px-4 py-1.5 rounded-xl text-xs font-medium border transition ${
-                        form.label === vals[i] ? "bg-[#C08666] text-white border-[#C08666]" : "border-gray-200 text-gray-600 hover:border-[#C08666]/40"
+                        form.label === vals[i] ? "bg-[#B7CFEB] text-white border-[#B7CFEB]" : "border-gray-200 text-gray-600 hover:border-[#B7CFEB]/40"
                       }`}>
                       {l}
                     </button>
@@ -321,7 +321,7 @@ export default function AddressTab() {
                 name="street_address"
                 required
                 placeholder={lang === "ar" ? "ابحث عن عنوانك..." : "Search for your address..."}
-                className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#C08666]/30 focus:border-[#C08666] transition"
+                className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#B7CFEB]/30 focus:border-[#B7CFEB] transition"
               />
               {form.latitude && form.longitude && (
                 <p className="mt-1 text-[11px] text-gray-400">
@@ -349,7 +349,7 @@ export default function AddressTab() {
 
             {/* Default checkbox */}
             <label className="flex items-center gap-2.5 cursor-pointer select-none">
-              <input type="checkbox" name="is_default" checked={form.is_default} onChange={handleChange} className="w-4 h-4 accent-[#C08666] rounded" />
+              <input type="checkbox" name="is_default" checked={form.is_default} onChange={handleChange} className="w-4 h-4 accent-[#B7CFEB] rounded" />
               <span className="text-sm text-gray-700">{tr.setDefault}</span>
             </label>
 
@@ -363,7 +363,7 @@ export default function AddressTab() {
               <button
                 type="submit"
                 disabled={saving}
-                className="px-6 py-2.5 bg-[#C08666] hover:bg-[#9a6340] text-white rounded-xl text-sm font-medium transition disabled:opacity-60"
+                className="px-6 py-2.5 bg-[#B7CFEB] hover:bg-[#8aaecc] text-white rounded-xl text-sm font-medium transition disabled:opacity-60"
               >
                 {saving ? tr.saving : tr.save}
               </button>
@@ -380,7 +380,7 @@ export default function AddressTab() {
         <div className="text-center py-16 text-gray-400">
           <MapPin className="w-12 h-12 mx-auto mb-3 opacity-20" />
           <p className="text-sm mb-4">{tr.empty}</p>
-          <button onClick={openNew} className="inline-flex items-center gap-2 px-6 py-2.5 bg-[#C08666] hover:bg-[#9a6340] text-white rounded-xl text-sm font-medium transition">
+          <button onClick={openNew} className="inline-flex items-center gap-2 px-6 py-2.5 bg-[#B7CFEB] hover:bg-[#8aaecc] text-white rounded-xl text-sm font-medium transition">
             <Plus size={14} /> {tr.addFirst}
           </button>
         </div>

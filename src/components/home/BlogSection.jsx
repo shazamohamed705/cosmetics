@@ -222,12 +222,12 @@ export default function BlogSection() {
         ">
           {loading
             ? Array.from({ length: PER_PAGE }).map((_, i) => <SkeletonCard key={i} />)
-            : blogs.map((blog) => <BlogCard key={blog.id} blog={blog} />)
+            : blogs.slice(0, 3).map((blog) => <BlogCard key={blog.id} blog={blog} />)
           }
         </div>
 
-        {/* Pagination */}
-        {!loading && (
+        {/* Pagination — hidden on home, shown on blog page */}
+        {!loading && totalPages > 1 && page > 1 && (
           <Pagination current={page} total={totalPages} onChange={handlePageChange} />
         )}
 

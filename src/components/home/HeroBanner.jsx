@@ -2,6 +2,7 @@
 import { Link } from "react-router-dom";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useLang } from "../../context/LanguageContext";
+import { useLangPath } from "../../hooks/useLangPath";
 
 const T = {
   en: { shopNow: "Shop Now", browseAll: "Browse All" },
@@ -15,24 +16,33 @@ function resolveSlideLink(s) {
     s.promotion_slug || s.promotion_id ||
     (s.promotion && (s.promotion.slug || s.promotion.id)) ||
     null;
-  if (!rawLink) return "/promotions";
+
+  // No link on this slide → go to products listing
+  if (!rawLink) return "collections";
+
   const link = String(rawLink).trim();
-  if (!link) return "/promotions";
+  if (!link) return "collections";
+
   if (/^https?:\/\//i.test(link)) {
     try {
       const url = new URL(link);
-      return url.pathname + url.search + url.hash || "/promotions";
-    } catch (_) { return "/promotions"; }
+      // strip leading slash so lp() can add the lang prefix
+      return (url.pathname + url.search + url.hash).replace(/^\//, "") || "collections";
+    } catch (_) { return "collections"; }
   }
-  if (link.startsWith("/")) return link;
-  return "/promotions/" + encodeURIComponent(link);
+
+  // Strip leading slash — lp() will add /ar/ or /en/ prefix
+  if (link.startsWith("/")) return link.slice(1);
+
+  // Looks like a promotion slug
+  return "promotions/" + encodeURIComponent(link);
 }
 
 // ─── Placeholder shown only on first-ever visit (no slides yet) ───────────
 function HeroPlaceholder() {
   return (
     <div
-      className="relative w-full h-[100svh] max-h-[580px] md:h-[620px] md:max-h-none lg:h-[680px] overflow-hidden"
+      className="relative w-full h-[82vh] max-h-[600px] md:h-[640px] lg:h-[680px] overflow-hidden"
       style={{ background: "linear-gradient(135deg, #f5ede2 0%, #e8d9c4 60%, #f0e6d8 100%)" }}
       aria-hidden="true"
     />
@@ -43,6 +53,7 @@ export default function HeroBanner({ slides, loading }) {
   slides = slides || [];
   const { lang } = useLang();
   const tr = T[lang] || T.ar;
+  const lp = useLangPath();
 
   const [current,  setCurrent]  = useState(0);
   const [paused,   setPaused]   = useState(false);
@@ -94,7 +105,7 @@ export default function HeroBanner({ slides, loading }) {
       id="hero"
       aria-label="Hero banner"
       aria-roledescription="carousel"
-      className="relative w-full h-[100svh] max-h-[580px] md:h-[620px] md:max-h-none lg:h-[680px] overflow-hidden bg-stone-100 select-none outline-none"
+      className="relative w-full h-[83vh] max-h-[580px] md:h-[620px] lg:h-[680px] overflow-hidden bg-stone-100 select-none outline-none"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
@@ -117,24 +128,110 @@ export default function HeroBanner({ slides, loading }) {
               (isActive ? "opacity-100 z-10" : "opacity-0 z-0")
             }
           >
-            <Link
-              to={resolveSlideLink(s)}
-              tabIndex={isActive ? 0 : -1}
-              aria-label={s.title || tr.browseAll}
-              className="absolute inset-0 cursor-pointer"
-            >
-              {seenRef.current.has(i) && (
-                <img
-                  src={s.image}
-                  alt={s.title || ""}
-                  fetchPriority={i === 0 ? "high" : "auto"}
-                  decoding="async"
-                  onLoad={() => { if (i === 0) setFirstLoaded(true); }}
-                  onError={() => { if (i === 0) setFirstLoaded(true); }}
-                  className="w-full h-full object-cover object-center"
-                />
-              )}
-            </Link>
+            {/* Background image */}
+            {seenRef.current.has(i) && (
+              <img
+                src={s.image}
+                alt={s.title || ""}
+                fetchPriority={i === 0 ? "high" : "auto"}
+                decoding="async"
+                onLoad={() => { if (i === 0) setFirstLoaded(true); }}
+                onError={() => { if (i === 0) setFirstLoaded(true); }}
+                className={`absolute inset-0 w-full h-full object-cover object-center ${isActive ? "animate-ken-burns" : ""}`}
+              />
+            )}
+
+            {/* Gradient overlay — fades gradually after text */}
+            <div className="absolute inset-0 z-10 pointer-events-none bg-gradient-to-r from-black/60 via-black/25 via-15% to-transparent to-50%" />
+
+            {/* Text content — always on left */}
+            {(s.title || s.description || s.subtitle) && (
+              <div
+                key={isActive ? "active-" + i : i}
+                className={
+                  "absolute inset-y-0 z-20 flex flex-col justify-center left-0 pl-5 pr-5 sm:pl-8 sm:pr-8 md:pl-12 lg:pl-24 " +
+                  (lang === "ar" ? "text-right" : "text-left")
+                }
+                style={{ maxWidth: "620px", right: "auto" }}
+              >
+                {/* Sub-label / badge */}
+                {s.subtitle && (
+                  <span
+                    className={
+                      "inline-block mb-3 px-4 py-1.5 text-xs font-semibold tracking-wider uppercase rounded-sm " +
+                      "bg-brand/90 text-white shadow-md " +
+                      (prefersReduced ? "" : "animate-fade-in-up")
+                    }
+                    style={{ animationDelay: "0ms" }}
+                  >
+                    {s.subtitle}
+                  </span>
+                )}
+
+                {/* Main title */}
+                {s.title && (
+                  <h2
+                    className={
+                      "text-white font-serif leading-[1.1] drop-shadow-2xl " +
+                      "text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl " +
+                      (prefersReduced ? "" : "animate-fade-in-up")
+                    }
+                    style={{ 
+                      animationDelay: "80ms", 
+                      fontWeight: 600,
+                      letterSpacing: "-0.01em",
+                      textShadow: "0 4px 20px rgba(0,0,0,0.5)"
+                    }}
+                  >
+                    {s.title}
+                  </h2>
+                )}
+
+                {/* Description */}
+                {(s.description || s.desc) && (
+                  <div
+                    className={
+                      "mt-3 sm:mt-4 text-white/90 text-sm sm:text-base md:text-lg lg:text-xl leading-relaxed font-light " +
+                      "max-w-lg drop-shadow-xl " +
+                      (prefersReduced ? "" : "animate-fade-in-up")
+                    }
+                    style={{ animationDelay: "160ms", letterSpacing: "0.01em", textShadow: "0 2px 12px rgba(0,0,0,0.4)" }}
+                    dangerouslySetInnerHTML={{ __html: s.description || s.desc }}
+                  />
+                )}
+
+                {/* CTA button */}
+                <Link
+                  to={lp(resolveSlideLink(s))}
+                  tabIndex={isActive ? 0 : -1}
+                  className={
+                    "group/cta mt-8 inline-flex items-center gap-2 font-semibold text-base uppercase tracking-[0.12em] " +
+                    "text-white hover:text-white/80 " +
+                    "transition-all duration-300 " +
+                    (prefersReduced ? "" : "animate-fade-in-up")
+                  }
+                  style={{ animationDelay: "240ms" }}
+                >
+                  {tr.shopNow}
+                  <span className={
+                    "text-lg transition-transform duration-300 " +
+                    (lang === "ar" ? "group-hover/cta:-translate-x-1" : "group-hover/cta:translate-x-1")
+                  }>
+                    {lang === "ar" ? "←" : "→"}
+                  </span>
+                </Link>
+              </div>
+            )}
+
+            {/* Fallback clickable overlay when no text (keeps the whole slide clickable) */}
+            {!(s.title || s.description || s.subtitle) && (
+              <Link
+                to={lp(resolveSlideLink(s))}
+                tabIndex={isActive ? 0 : -1}
+                aria-label={s.title || tr.browseAll}
+                className="absolute inset-0 z-10 cursor-pointer"
+              />
+            )}
           </div>
         );
       })}
@@ -144,13 +241,13 @@ export default function HeroBanner({ slides, loading }) {
         <>
           <button
             type="button" onClick={prev} aria-label="Previous slide"
-            className="absolute left-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 md:w-12 md:h-12 rounded-full bg-white/20 hover:bg-white/40 backdrop-blur-sm flex items-center justify-center text-white transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            className="hidden sm:flex absolute left-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 md:w-12 md:h-12 rounded-full bg-white/20 hover:bg-white/40 backdrop-blur-sm items-center justify-center text-white transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
           >
             <ChevronLeft size={22} aria-hidden="true" />
           </button>
           <button
             type="button" onClick={next} aria-label="Next slide"
-            className="absolute right-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 md:w-12 md:h-12 rounded-full bg-white/20 hover:bg-white/40 backdrop-blur-sm flex items-center justify-center text-white transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            className="hidden sm:flex absolute right-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 md:w-12 md:h-12 rounded-full bg-white/20 hover:bg-white/40 backdrop-blur-sm items-center justify-center text-white transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
           >
             <ChevronRight size={22} aria-hidden="true" />
           </button>

@@ -69,12 +69,11 @@ export default function Home() {
     <main id="main-content" tabIndex={-1}>
       <HeroBanner         slides={slides} loading={slidesLoading} />
       <SubAnnouncementBar />
+            <LazyMount minHeight={320}><FeaturedCategories /></LazyMount>
+
       <ProductTabs />
-      <TrustBar />
       <Brands             brands={brands} loading={brandsLoading} />
-      <BestSellers        />
       {/* <ShopByConcern /> */}
-      <LazyMount minHeight={320}><FeaturedCategories /></LazyMount>
       <LazyMount minHeight={480}><CategoryShelf /></LazyMount>
       <LazyMount minHeight={320}><SkinTypeBundles /></LazyMount>
       <LazyMount minHeight={320}><ShopBySkinType /></LazyMount>

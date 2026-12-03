@@ -53,7 +53,7 @@ export default function CurrencyDropdown() {
         <ul
           role="listbox"
           aria-label="Currency options"
-          className="absolute end-0 top-full mt-2 w-44 max-w-[calc(100vw-1rem)] bg-white border border-gray-100 rounded-md shadow-lg z-50 py-1 text-sm"
+          className="absolute end-0 bottom-full mb-2 w-44 max-w-[calc(100vw-1rem)] bg-white border border-gray-100 rounded-md shadow-lg z-[200] py-1 text-sm"
         >
           {currencies.map((c) => (
             <li

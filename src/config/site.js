@@ -107,12 +107,10 @@ export const SITE_CONFIG = {
 
   /** Supported currencies */
   currencies: [
-    { code: "AED", label: "AED — UAE Dirham" },
-    { code: "USD", label: "USD — US Dollar" },
-    { code: "SAR", label: "SAR — Saudi Riyal" },
+    { code: "SAR", label: "SAR — ريال سعودي" },
   ],
 
-  defaultCurrency: "AED",
+  defaultCurrency: "SAR",
 
   /**
    * Product IDs used to pull reviews for the homepage Testimonials section.

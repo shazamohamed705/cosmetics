@@ -127,6 +127,7 @@ export default function Brands({ brands = [], loading = false }) {
       {/* Marquee — edge fades via CSS mask */}
       <div
         className={`relative overflow-hidden ${vis ? "animate-fade-up" : "opacity-0"}`}
+        dir="ltr"
         style={{
           animationDelay: "100ms",
           maskImage: "linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%)",

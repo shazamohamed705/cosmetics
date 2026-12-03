@@ -5,6 +5,7 @@ import {
   apiUpdateCartItem,
   apiRemoveCartItem,
   apiClearCart,
+  saveGuestCartToken,
 } from "../services/cart";
 
 const CartContext = createContext(null);
@@ -52,15 +53,20 @@ function cartReducer(state, action) {
       return { ...state, error: action.payload, loading: false };
 
     case "SET_CART": {
-      const data = action.payload;
+      const raw = action.payload ?? {};
+      // GET /cart/items may return an array of items; mutations often return a cart object.
+      const data = Array.isArray(raw) ? { items: raw } : (raw?.cart ?? raw?.data ?? raw);
+      const items = (Array.isArray(data) ? data : (data.items ?? data.cart_items ?? [])).map(normaliseItem);
+      const subtotal = parseFloat(data.subtotal ?? 0) || items.reduce((s, i) => s + i.price * i.quantity, 0);
+      const total = parseFloat(data.total ?? 0) || subtotal - parseFloat(data.discount ?? 0);
       return {
         ...state,
-        items   : (data.items ?? []).map(normaliseItem),
-        subtotal: parseFloat(data.subtotal ?? 0),
-        total   : parseFloat(data.total   ?? 0),
+        items,
+        subtotal,
+        total,
         discount: parseFloat(data.discount ?? 0),
-        currency: data.currency ?? "",
-        coupon  : data.coupon   ?? null,
+        currency: data.currency ?? state.currency,
+        coupon  : data.coupon ?? null,
         loading : false,
         error   : null,
       };
@@ -85,15 +91,22 @@ export function CartProvider({ children }) {
     dispatch({ type: "SET_LOADING", payload: true });
     try {
       const json = await apiFetchCart();
-      if (json?.status && json?.data) {
-        dispatch({ type: "SET_CART", payload: json.data });
-      } else {
-        // API returned status:false (e.g. empty / no token yet) → keep empty
+      const token = json?.data?.guest_cart_token ?? json?.guest_cart_token;
+      if (token) saveGuestCartToken(token);
+
+      const payload = json?.data ?? json;
+      const hasItems = Array.isArray(payload) || Array.isArray(payload?.items) || Array.isArray(payload?.cart_items) || Array.isArray(payload?.cart?.items);
+      const ok = json?.status === true || json?.status === "success" || json?.success === true || hasItems;
+      if (ok && payload != null) {
+        dispatch({ type: "SET_CART", payload });
+      } else if (json?.status === false && !hasItems) {
         dispatch({ type: "SET_CART", payload: { items: [], subtotal: 0, total: 0, discount: 0, currency: "" } });
+      } else {
+        dispatch({ type: "SET_LOADING", payload: false });
       }
     } catch (err) {
-      // No token yet means no cart — treat as empty, don't show error
-      dispatch({ type: "SET_CART", payload: { items: [], subtotal: 0, total: 0, discount: 0, currency: "" } });
+      // Network/auth error: don't wipe existing cart UI.
+      dispatch({ type: "SET_LOADING", payload: false });
     }
   }, []);
 

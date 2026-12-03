@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import useEmblaCarousel from "embla-carousel-react";
+import AutoScroll from "embla-carousel-auto-scroll";
 import Container  from "../ui/Container";
 import ProductCard from "../ui/ProductCard";
 import Button     from "../ui/Button";
@@ -45,6 +47,24 @@ function SkeletonCard() {
 /* ── Tab content ────────────────────────────────────────────────────────── */
 function TabContent({ tab, tr }) {
   const { products, loading, error } = useProducts(tab.params);
+  const { lang } = useLang();
+  const rtl = lang === "ar";
+
+  // Duplicate for seamless loop if few products
+  const slides =
+    !loading && products.length > 0 && products.length < 8
+      ? [...products, ...products, ...products]
+      : products;
+
+  const [emblaRef] = useEmblaCarousel(
+    {
+      loop: true,
+      direction: rtl ? "rtl" : "ltr",
+      dragFree: true,
+      align: "start",
+    },
+    [AutoScroll({ speed: 1.2, stopOnInteraction: false, stopOnMouseEnter: true })]
+  );
 
   if (error) {
     return <p className="text-center text-sm text-red-500 py-8">{tr.failed}</p>;
@@ -52,8 +72,12 @@ function TabContent({ tab, tr }) {
 
   if (loading) {
     return (
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-5">
-        {Array.from({ length: 8 }).map((_, i) => <SkeletonCard key={i} />)}
+      <div className="flex gap-4 overflow-hidden pb-2">
+        {Array.from({ length: 6 }).map((_, i) => (
+          <div key={i} className="shrink-0 w-[160px] sm:w-[200px] md:w-[240px]">
+            <SkeletonCard />
+          </div>
+        ))}
       </div>
     );
   }
@@ -63,16 +87,17 @@ function TabContent({ tab, tr }) {
   }
 
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-5">
-      {products.map((product, i) => (
-        <div
-          key={product.id}
-          className="opacity-0 animate-card-in"
-          style={{ animationDelay: `${i * 40}ms`, animationFillMode: "forwards" }}
-        >
-          <ProductCard {...product} />
-        </div>
-      ))}
+    <div className="overflow-hidden" ref={emblaRef} dir={rtl ? "rtl" : "ltr"}>
+      <div className="flex touch-pan-y -ms-3 sm:-ms-4">
+        {slides.map((product, i) => (
+          <div
+            key={`${product.id}-${i}`}
+            className="flex-none min-w-0 ps-3 sm:ps-4 w-[160px] sm:w-[200px] md:w-[240px]"
+          >
+            <ProductCard {...product} />
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
@@ -94,7 +119,7 @@ export default function ProductTabs() {
   const currentTab = TABS[active];
 
   return (
-    <section id="product-tabs" className="py-12 md:py-20 bg-white">
+    <section id="product-tabs" className="pt-4 pb-12 md:pt-6 md:pb-20" style={{ backgroundColor: "rgba(183, 207, 235, 0.10)" }}>
       <Container>
 
         {/* Tab bar */}

@@ -172,7 +172,7 @@ export default function CategorySection({
             {products.map((p, i) => (
               <div
                 key={p.id}
-                className="snap-start shrink-0 w-[220px] sm:w-[240px] md:w-[260px]"
+                className="snap-start shrink-0 w-[160px] sm:w-[200px] md:w-[240px]"
                 style={
                   vis
                     ? { animation: "card-in 0.4s ease-out both", animationDelay: `${i * 50}ms` }

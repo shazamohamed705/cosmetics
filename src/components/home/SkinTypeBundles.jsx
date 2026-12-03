@@ -53,7 +53,7 @@ function BundleCard({ product, tr }) {
   return (
     <>
       <Toast message={errorMsg} type="error" onClose={() => setErrorMsg(null)} />
-    <article className="snap-start flex-none w-[160px] xs:w-[180px] sm:w-[210px] md:w-[240px] flex flex-col">
+    <article className="snap-start flex-none w-[160px] sm:w-[200px] md:w-[240px] flex flex-col">
       {/* Image area */}
       <div className="relative bg-white rounded-sm overflow-hidden border border-gray-100">
         {/* Badge */}
@@ -128,7 +128,7 @@ function BundleCard({ product, tr }) {
 /* ── Skeleton card ───────────────────────────────────────────────────────── */
 function SkeletonCard() {
   return (
-    <div className="snap-start flex-none w-[160px] sm:w-[210px] md:w-[240px] animate-pulse">
+    <div className="snap-start flex-none w-[160px] sm:w-[200px] md:w-[240px] animate-pulse">
       <div className="h-52 bg-gray-100 rounded-sm border border-gray-100" />
       <div className="pt-3 space-y-2">
         <div className="h-2 w-16 bg-gray-100 rounded" />

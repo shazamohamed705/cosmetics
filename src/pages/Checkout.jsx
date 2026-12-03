@@ -9,6 +9,8 @@ import { useLang }     from "../context/LanguageContext";
 import { useLangPath } from "../hooks/useLangPath";
 import { createOrder } from "../services/orders";
 import { fetchCountries, fetchCities } from "../services/geo";
+import Price           from "../components/ui/Price";
+import MapPicker       from "../components/ui/MapPicker";
 
 const T = {
   ar: {
@@ -127,6 +129,32 @@ const T = {
 
 const NOMINATIM = "https://nominatim.openstreetmap.org/reverse?format=json&addressdetails=1";
 
+function normalizeCityName(value = "") {
+  return String(value)
+    .trim()
+    .toLowerCase()
+    .replace(/[\u064B-\u065F\u0670]/g, "")
+    .replace(/^مدينة\s+/u, "")
+    .replace(/^محافظة\s+/u, "")
+    .replace(/\s+/g, " ");
+}
+
+function matchCityOption(cities, rawValue) {
+  const raw = String(rawValue || "").trim();
+  if (!raw || !Array.isArray(cities) || cities.length === 0) return "";
+  const exact = cities.find((c) => String(c?.name || "").trim() === raw);
+  if (exact) return exact.name;
+  const normalized = normalizeCityName(raw);
+  if (!normalized) return "";
+  const normalizedExact = cities.find((c) => normalizeCityName(c?.name) === normalized);
+  if (normalizedExact) return normalizedExact.name;
+  const partial = cities.find((c) => {
+    const n = normalizeCityName(c?.name);
+    return n && (n.includes(normalized) || normalized.includes(n));
+  });
+  return partial?.name || "";
+}
+
 const EMPTY_FORM = {
   first_name: "", last_name: "", phone: "", email: "",
   country_id: "", street_address: "", address_line_2: "",
@@ -196,12 +224,22 @@ export default function Checkout() {
       .finally(() => setCitiesLoad(false));
   }, [form.country_id]);
 
+  // When cities load, reconcile geo-filled city text with an available option.
+  useEffect(() => {
+    if (!form.city || cities.length === 0) return;
+    const matchedName = matchCityOption(cities, form.city);
+    if (matchedName && matchedName !== form.city) {
+      setForm((p) => (p.city === form.city ? { ...p, city: matchedName } : p));
+    }
+  }, [cities, form.city]);
+
   /* geolocation */
   const [locating,      setLocating]      = useState(false);
   const [geoMsg,        setGeoMsg]        = useState(null);
   // geoLocation stores confirmed lat/lng + map_desc + district when user picks location
   const [geoLocation,   setGeoLocation]   = useState(null); // { lat, lng, map_desc, district }
   const [freeCountry,   setFreeCountry]   = useState(""); // country name when not in list
+  const [showMap,       setShowMap]       = useState(false);
 
   async function handleLocate() {
     setGeoMsg(null);
@@ -229,29 +267,29 @@ export default function Checkout() {
           const aC = dCity.address   || {};
           const aR = dRegion.address  || {};
 
-          // Street: road name + house number
+          // Street: road + house number only — never fall back to town/village (those go to city)
           const house = get(aS, "house_number");
           const road  = get(aS, "road", "pedestrian", "footway", "path", "street", "residential");
-          // Fallback: use neighbourhood or village as street label
-          const roadFallback = get(aS, "neighbourhood", "quarter", "suburb", "village", "town");
           const streetFill = [road, house].filter(Boolean).join("، ").trim()
-            || roadFallback
-            || (dStreet.display_name || "").split(",")[0]?.trim()
+            || get(aS, "neighbourhood", "quarter", "suburb")
             || "";
 
-          // City: prefer city/town from zoom=10, fallback to zoom=14
-          const cityFill = get(aC, "city", "town", "municipality", "village")
-            || get(aS, "city", "town", "municipality", "village")
-            || "";
+          // City: zoom=10 is best for Arab countries (gives city/town level)
+          const cityFill =
+            get(aC, "city", "town", "county", "municipality") ||
+            get(aS, "city", "town", "municipality") ||
+            get(aR, "city", "town") ||
+            "";
 
-          // State: region-level — prefer zoom=14 Arabic, fallback zoom=5
-          const stateFill = get(aS, "state", "county", "region", "governorate")
-            || get(aR, "state", "county", "region", "governorate")
-            || get(aC, "state", "county", "region")
-            || "";
+          // State/Region
+          const stateFill =
+            get(aS, "state", "governorate", "region") ||
+            get(aR, "state", "governorate", "region", "county") ||
+            get(aC, "state", "governorate") ||
+            "";
 
-          // District: neighbourhood / suburb
-          const districtFill = get(aS, "suburb", "neighbourhood", "quarter", "city_district", "village") || "";
+          // District: neighbourhood / suburb (for map_desc only)
+          const districtFill = get(aS, "suburb", "neighbourhood", "quarter", "city_district") || "";
 
           // Build map_desc: "حي X - شارع Y" or display_name fallback
           const mapDescParts = [
@@ -310,6 +348,25 @@ export default function Checkout() {
       },
       { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
     );
+  }
+
+  function handleMapSelect({ streetFill, cityFill, stateFill, district, country, lat, lon }) {
+    const matched = countries.find((c) => {
+      const n = (c.name || "").toLowerCase().trim();
+      const d = country.toLowerCase().trim();
+      return n === d || d.includes(n) || n.includes(d);
+    });
+    setGeoLocation({ lat, lng: lon, map_desc: streetFill, district });
+    setGeoMsg({ type: "success", text: tr.geoSuccess });
+    setForm((p) => ({
+      ...p,
+      street_address: streetFill || p.street_address,
+      city:           cityFill   || p.city,
+      state:          stateFill  || p.state,
+      country_id:     matched ? String(matched.id) : "",
+    }));
+    if (matched) setFreeCountry("");
+    else if (country) setFreeCountry(country);
   }
 
   /* order */
@@ -389,8 +446,8 @@ export default function Checkout() {
 
               {/* top check */}
               <div className="flex justify-center mb-8">
-                <div className="w-16 h-16 rounded-full bg-[#C08666]/10 flex items-center justify-center">
-                  <CheckCircle size={32} className="text-[#C08666]" strokeWidth={1.5} />
+                <div className="w-16 h-16 rounded-full flex items-center justify-center" style={{ backgroundColor: "rgba(183,207,235,0.2)" }}>
+                  <CheckCircle size={32} style={{ color: "#B7CFEB" }} strokeWidth={1.5} />
                 </div>
               </div>
 
@@ -420,7 +477,8 @@ export default function Checkout() {
               <div className="flex flex-col sm:flex-row gap-3">
                 <Link
                   to={referenceId ? `/orders/${encodeURIComponent(referenceId)}` : "/account?tab=orders"}
-                  className="flex-1 text-center py-3 bg-[#C08666] hover:bg-[#9a6340] text-white rounded-xl text-sm font-medium transition"
+                  className="flex-1 text-center py-3 text-gray-900 rounded-xl text-sm font-medium transition"
+                  style={{ backgroundColor: "#B7CFEB" }}
                 >
                   {trackingUrl ? tr.trackShipment : tr.trackOrder}
                 </Link>
@@ -472,15 +530,24 @@ export default function Checkout() {
                   <h2 className="font-semibold text-gray-900 flex items-center gap-2">
                     <MapPin size={16} className="text-[#C08666]" /> {tr.deliveryAddress}
                   </h2>
-                  <button
-                    type="button" onClick={handleLocate} disabled={locating}
-                    className="flex items-center gap-1.5 text-xs font-medium text-[#C08666] hover:text-[#9a6340]
-                      border border-[#C08666]/30 hover:border-[#C08666]/60 rounded-lg px-3 py-1.5 transition disabled:opacity-50"
-                  >
-                    {locating
-                      ? <><Loader2 size={13} className="animate-spin" /> {tr.locating}</>
-                      : <><LocateFixed size={13} /> {tr.useMyLocation}</>}
-                  </button>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button" onClick={handleLocate} disabled={locating}
+                      className="flex items-center gap-1.5 text-xs font-medium text-[#C08666] hover:text-[#9a6340]
+                        border border-[#C08666]/30 hover:border-[#C08666]/60 rounded-lg px-3 py-1.5 transition disabled:opacity-50"
+                    >
+                      {locating
+                        ? <><Loader2 size={13} className="animate-spin" /> {tr.locating}</>
+                        : <><LocateFixed size={13} /> {tr.useMyLocation}</>}
+                    </button>
+                    <button
+                      type="button" onClick={() => setShowMap(true)}
+                      className="flex items-center gap-1.5 text-xs font-medium text-[#C08666] hover:text-[#9a6340]
+                        border border-[#C08666]/30 hover:border-[#C08666]/60 rounded-lg px-3 py-1.5 transition"
+                    >
+                      <MapPin size={13} /> {lang === "ar" ? "حدد على الخريطة" : "Pick on Map"}
+                    </button>
+                  </div>
                 </div>
 
                 {/* geo message */}
@@ -561,6 +628,9 @@ export default function Checkout() {
                             focus:outline-none focus:ring-2 focus:ring-[#C08666]/40 focus:border-[#C08666] transition bg-white appearance-none"
                         >
                           <option value="">{tr.cityPlaceholder}</option>
+                          {form.city && !cities.some((c) => c.name === form.city) && (
+                            <option value={form.city}>{form.city}</option>
+                          )}
                           {cities.map((c) => (
                             <option key={c.id ?? c.name} value={c.name}>{c.name}</option>
                           ))}
@@ -593,8 +663,8 @@ export default function Checkout() {
               {/* payment */}
               <div className="bg-white rounded-2xl border border-gray-100 p-6">
                 <h2 className="font-semibold text-gray-900 mb-4">{tr.paymentMethod}</h2>
-                <label className={`flex items-center gap-4 p-4 rounded-xl border cursor-pointer transition ${payMethod === "cod" ? "border-[#C08666]/50 bg-[#C08666]/5" : "border-gray-100"}`}>
-                  <input type="radio" name="payment" value="cod" checked={payMethod === "cod"} onChange={() => setPayMethod("cod")} className="accent-[#C08666]" />
+                <label className={`flex items-center gap-4 p-4 rounded-xl border cursor-pointer transition ${payMethod === "cod" ? "border-[#B7CFEB] bg-[#B7CFEB]/10" : "border-gray-100"}`}>
+                  <input type="radio" name="payment" value="cod" checked={payMethod === "cod"} onChange={() => setPayMethod("cod")} className="accent-[#B7CFEB]" />
                   <div className="flex items-center gap-3 flex-1">
                     <span className="text-2xl">💵</span>
                     <div>
@@ -602,7 +672,7 @@ export default function Checkout() {
                       <p className="text-xs text-gray-400">{tr.codDesc}</p>
                     </div>
                   </div>
-                  {payMethod === "cod" && <span className="text-xs font-semibold text-[#C08666] bg-[#C08666]/10 px-2.5 py-0.5 rounded-full">{tr.selected}</span>}
+                  {payMethod === "cod" && <span className="text-xs font-semibold text-gray-700 bg-[#B7CFEB]/30 px-2.5 py-0.5 rounded-full">{tr.selected}</span>}
                 </label>
               </div>
 
@@ -632,16 +702,16 @@ export default function Checkout() {
                         <p className="text-sm text-gray-800 truncate">{item.name}</p>
                         <p className="text-xs text-gray-400">× {item.quantity}</p>
                       </div>
-                      <span className="text-sm font-medium text-gray-900 shrink-0">{formatPrice(item.price * item.quantity)}</span>
+                      <Price amount={item.price * item.quantity} className="text-sm font-medium text-gray-900 shrink-0" />
                     </li>
                   ))}
                 </ul>
 
                 <div className="border-t border-gray-100 pt-4 space-y-2 text-sm">
-                  <div className="flex justify-between text-gray-500"><span>{tr.subtotal}</span><span>{formatPrice(subtotal)}</span></div>
-                  {discount > 0 && <div className="flex justify-between text-green-600"><span>{tr.discount}</span><span>−{formatPrice(discount)}</span></div>}
+                  <div className="flex justify-between text-gray-500"><span>{tr.subtotal}</span><Price amount={subtotal} /></div>
+                  {discount > 0 && <div className="flex justify-between text-green-600"><span>{tr.discount}</span><span>−<Price amount={discount} /></span></div>}
                   <div className="flex justify-between text-gray-500"><span>{tr.shipping}</span><span className="text-green-600">{tr.free}</span></div>
-                  <div className="flex justify-between font-semibold text-gray-900 border-t border-gray-100 pt-3"><span>{tr.total}</span><span>{formatPrice(orderTotal)}</span></div>
+                  <div className="flex justify-between font-semibold text-gray-900 border-t border-gray-100 pt-3"><span>{tr.total}</span><Price amount={orderTotal} className="font-semibold" /></div>
                 </div>
 
                 <div className="mt-4 p-3 bg-gray-50 rounded-xl text-xs text-gray-500 flex items-center gap-2">
@@ -653,7 +723,8 @@ export default function Checkout() {
                 <button
                   onClick={handlePlaceOrder}
                   disabled={placing || !form.street_address || !form.city || (!form.country_id && !freeCountry)}
-                  className="mt-5 w-full py-3 bg-[#C08666] hover:bg-[#9a6340] text-white rounded-xl text-sm font-semibold tracking-wide transition disabled:opacity-50"
+                  className="mt-5 w-full py-3 text-gray-900 rounded-xl text-sm font-semibold tracking-wide transition disabled:opacity-50"
+                  style={{ backgroundColor: "#B7CFEB" }}
                 >
                   {placing ? tr.placing : tr.placeOrder}
                 </button>
@@ -667,6 +738,16 @@ export default function Checkout() {
           </div>
         </Container>
       </section>
+
+      {/* Map picker overlay */}
+      {showMap && (
+        <MapPicker
+          initialLat={geoLocation?.lat}
+          initialLon={geoLocation?.lng}
+          onLocationSelect={handleMapSelect}
+          onClose={() => setShowMap(false)}
+        />
+      )}
     </main>
   );
 }

@@ -5,8 +5,12 @@ import { useLang } from "../../context/LanguageContext";
 import { useLangPath } from "../../hooks/useLangPath";
 
 const T = {
-  en: { heading: "Order History", empty: "You haven't placed any orders yet.", shop: "Start Shopping", noItems: "No item details available.", subtotal: "Subtotal", shipping: "Shipping", total: "Total", shipTo: "Ship to", failed: "Failed to load orders.", track: "Track" },
-  ar: { heading: "سجل الطلبات",    empty: "لم تقم بأي طلب بعد.",              shop: "تسوق الآن",    noItems: "لا تفاصيل للمنتجات.",          subtotal: "المجموع الفرعي", shipping: "الشحن",   total: "الإجمالي", shipTo: "يُشحن إلى", failed: "فشل تحميل الطلبات.", track: "تتبع الشحنة" },
+  en: { heading: "Order History", empty: "You haven't placed any orders yet.", shop: "Start Shopping", noItems: "No item details available.", subtotal: "Subtotal", shipping: "Shipping", total: "Total", shipTo: "Ship to", failed: "Failed to load orders.", track: "Track",
+    prev: "Previous", next: "Next", page: "Page", of: "of",
+  },
+  ar: { heading: "سجل الطلبات",    empty: "لم تقم بأي طلب بعد.",              shop: "تسوق الآن",    noItems: "لا تفاصيل للمنتجات.",          subtotal: "المجموع الفرعي", shipping: "الشحن",   total: "الإجمالي", shipTo: "يُشحن إلى", failed: "فشل تحميل الطلبات.", track: "تتبع الشحنة",
+    prev: "السابق", next: "التالي", page: "صفحة", of: "من",
+  },
 };
 
 const STATUS_STYLES = {
@@ -34,6 +38,8 @@ export default function OrdersTab() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [expanded, setExpanded] = useState(null);
+  const [page, setPage] = useState(1);
+  const PER_PAGE = 5;
   const { lang } = useLang();
   const lp = useLangPath();
   const tr = T[lang] ?? T.ar;
@@ -51,7 +57,7 @@ export default function OrdersTab() {
   if (loading) {
     return (
       <div className="flex justify-center py-16">
-        <div className="w-8 h-8 border-4 border-[#C08666]/30 border-t-[#C08666] rounded-full animate-spin" />
+        <div className="w-8 h-8 border-4 border-[#B7CFEB]/30 border-t-[#B7CFEB] rounded-full animate-spin" />
       </div>
     );
   }
@@ -71,7 +77,7 @@ export default function OrdersTab() {
         </svg>
         <p className="text-sm mb-4">{tr.empty}</p>
         <Link to={lp("/collections")}
-          className="inline-block px-6 py-2.5 bg-[#C08666] text-white rounded-xl text-sm font-medium hover:bg-[#9a6340] transition">
+          className="inline-block px-6 py-2.5 bg-[#B7CFEB] text-white rounded-xl text-sm font-medium hover:bg-[#8aaecc] transition">
           {tr.shop}
         </Link>
       </div>
@@ -83,7 +89,7 @@ export default function OrdersTab() {
       <h2 className="font-serif text-2xl font-semibold text-gray-900 mb-6">{tr.heading}</h2>
 
       <div className="space-y-4">
-        {orders.map((order) => {
+        {orders.slice((page - 1) * PER_PAGE, page * PER_PAGE).map((order) => {
           const isOpen = expanded === order.id;
           const items = order.items ?? order.order_items ?? [];
           const total = order.total ?? order.total_amount ?? order.grand_total;
@@ -99,10 +105,10 @@ export default function OrdersTab() {
               >
                 <div className="flex items-center gap-4 min-w-0">
                   <div>
-                    <p className="text-sm font-semibold text-gray-900">
+                    <p className="text-sm font-semibold text-gray-900" dir="ltr">
                       Order #{order.order_number ?? order.id}
                     </p>
-                    <p className="text-xs text-gray-400 mt-0.5">{formatDate(order.created_at)}</p>
+                    <p className="text-xs text-gray-400 mt-0.5" dir="ltr">{formatDate(order.created_at)}</p>
                   </div>
                 </div>
 
@@ -111,7 +117,7 @@ export default function OrdersTab() {
                     {order.status ?? "—"}
                   </span>
                   {total != null && (
-                    <span className="text-sm font-semibold text-gray-900">
+                    <span className="text-sm font-semibold text-gray-900" dir="ltr">
                       {Number(total).toLocaleString("en-US", {
                         style: "currency", currency,
                       })}
@@ -143,8 +149,8 @@ export default function OrdersTab() {
                               <img src={img} alt={name}
                                 className="w-12 h-12 rounded-xl object-cover border border-gray-100" />
                             ) : (
-                              <div className="w-12 h-12 rounded-xl bg-[#C08666]/10 flex items-center justify-center">
-                                <svg className="w-5 h-5 text-[#C08666]/50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <div className="w-12 h-12 rounded-xl bg-[#B7CFEB]/10 flex items-center justify-center">
+                                <svg className="w-5 h-5 text-[#B7CFEB]/50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}
                                     d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
                                 </svg>
@@ -157,9 +163,9 @@ export default function OrdersTab() {
                               )}
                             </div>
                             <div className="text-end flex-shrink-0">
-                              <p className="text-xs text-gray-500">× {qty}</p>
+                              <p className="text-xs text-gray-500" dir="ltr">× {qty}</p>
                               {price != null && (
-                                <p className="text-sm font-medium text-gray-800">
+                                <p className="text-sm font-medium text-gray-800" dir="ltr">
                                   {Number(price).toLocaleString("en-US", {
                                     style: "currency", currency,
                                   })}
@@ -179,19 +185,19 @@ export default function OrdersTab() {
                     {order.subtotal != null && (
                       <div className="flex justify-between text-gray-500">
                         <span>{tr.subtotal}</span>
-                        <span>{Number(order.subtotal).toLocaleString("en-US", { style: "currency", currency })}</span>
+                        <span dir="ltr">{Number(order.subtotal).toLocaleString("en-US", { style: "currency", currency })}</span>
                       </div>
                     )}
                     {order.shipping_cost != null && (
                       <div className="flex justify-between text-gray-500">
                         <span>{tr.shipping}</span>
-                        <span>{Number(order.shipping_cost).toLocaleString("en-US", { style: "currency", currency })}</span>
+                        <span dir="ltr">{Number(order.shipping_cost).toLocaleString("en-US", { style: "currency", currency })}</span>
                       </div>
                     )}
                     {total != null && (
                       <div className="flex justify-between font-semibold text-gray-900 pt-1 border-t border-gray-100">
                         <span>{tr.total}</span>
-                        <span>{Number(total).toLocaleString("en-US", { style: "currency", currency })}</span>
+                        <span dir="ltr">{Number(total).toLocaleString("en-US", { style: "currency", currency })}</span>
                       </div>
                     )}
                   </div>
@@ -215,7 +221,7 @@ export default function OrdersTab() {
                       <Link
                         to={lp(`/orders/${encodeURIComponent(order.reference_id ?? order.order_number)}`)}
                         onClick={(e) => e.stopPropagation()}
-                        className="inline-flex items-center gap-1.5 text-sm font-medium text-[#C08666] hover:text-[#9a6340] transition"
+                        className="inline-flex items-center gap-1.5 text-sm font-medium text-[#B7CFEB] hover:text-[#8aaecc] transition"
                       >
                         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
                         {tr.track}
@@ -228,6 +234,31 @@ export default function OrdersTab() {
           );
         })}
       </div>
+
+      {/* Pagination */}
+      {orders.length > PER_PAGE && (
+        <div className="flex items-center justify-center gap-3 mt-8" dir="ltr">
+          <button
+            onClick={() => { setPage(p => p - 1); setExpanded(null); }}
+            disabled={page === 1}
+            className="px-4 py-2 text-sm rounded-xl border border-gray-200 text-gray-600 hover:border-[#B7CFEB] hover:text-[#8aaecc] disabled:opacity-30 disabled:pointer-events-none transition"
+          >
+            {tr.prev}
+          </button>
+
+          <span className="text-sm text-gray-500">
+            {tr.page} <strong>{page}</strong> {tr.of} <strong>{Math.ceil(orders.length / PER_PAGE)}</strong>
+          </span>
+
+          <button
+            onClick={() => { setPage(p => p + 1); setExpanded(null); }}
+            disabled={page >= Math.ceil(orders.length / PER_PAGE)}
+            className="px-4 py-2 text-sm rounded-xl border border-gray-200 text-gray-600 hover:border-[#B7CFEB] hover:text-[#8aaecc] disabled:opacity-30 disabled:pointer-events-none transition"
+          >
+            {tr.next}
+          </button>
+        </div>
+      )}
     </div>
   );
 }

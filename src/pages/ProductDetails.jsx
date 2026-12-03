@@ -13,7 +13,7 @@ import Toast from "../components/ui/Toast";
 import { useCart } from "../context/CartContext";
 import { useCurrency } from "../context/CurrencyContext";
 import { useProduct } from "../hooks/useProduct";
-import { buildProductHandle } from "../services/products";
+import { buildProductHandle, extractProductId } from "../services/products";
 import { useAuth } from "../context/AuthContext";
 import { toggleWishlist } from "../services/wishlist";
 import { fetchProductReviews, submitReview } from "../services/reviews";
@@ -103,7 +103,7 @@ const T = {
     freeDeliverySub: "للطلبات فوق $50",
     easyReturns: "إرجاع سهل",
     easyReturnsSub: "سياسة 30 يوم",
-    authentic: "أصلي 100%",
+    authentic: "أصلي %100",
     authenticSub: "منتج أصلي مضمون",
     description: "الوصف",
     keyFeatures: "المميزات الرئيسية",
@@ -245,7 +245,7 @@ function StarPicker({ value, onChange }) {
             size={22}
             className={
               s <= (hovered ?? value)
-                ? "fill-[#C08666] text-[#C08666]"
+                ? "fill-[#B7CFEB] text-[#B7CFEB]"
                 : "text-gray-200 fill-gray-200"
             }
           />
@@ -394,7 +394,7 @@ function ReviewsSection({ productId, drawerOpen, onDrawerClose, onOpenDrawer, t 
           <div className="px-6 py-5">
             {!isLoggedIn ? (
               <p className="text-sm text-gray-400 py-4 text-center">
-                {t.mustBeLoggedIn} <span className="text-[#C08666] font-medium">{t.loggedIn}</span> {t.toWriteReview}
+                {t.mustBeLoggedIn} <span className="text-[#B7CFEB] font-medium">{t.loggedIn}</span> {t.toWriteReview}
               </p>
             ) : submitted ? (
               <div className="text-center py-8">
@@ -403,7 +403,7 @@ function ReviewsSection({ productId, drawerOpen, onDrawerClose, onOpenDrawer, t 
                 <p className="text-sm text-gray-400 mb-5">{t.afterModeration}</p>
                 <button
                   onClick={closeDrawer}
-                  className="px-6 py-2.5 bg-[#C08666] text-white rounded-xl text-sm font-medium hover:bg-[#9a6340] transition"
+                  className="px-6 py-2.5 bg-[#B7CFEB] text-white rounded-xl text-sm font-medium hover:bg-[#8aaecc] transition"
                 >
                   {t.close}
                 </button>
@@ -422,7 +422,7 @@ function ReviewsSection({ productId, drawerOpen, onDrawerClose, onOpenDrawer, t 
                   <input
                     value={title} onChange={(e) => setTitle(e.target.value)} required
                     placeholder={t.titlePlaceholder}
-                    className="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#C08666]/40"
+                    className="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#B7CFEB]/40"
                   />
                 </div>
 
@@ -432,7 +432,7 @@ function ReviewsSection({ productId, drawerOpen, onDrawerClose, onOpenDrawer, t 
                   <textarea
                     value={comment} onChange={(e) => setComment(e.target.value)} required
                     rows={4} placeholder={t.commentPlaceholder}
-                    className="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#C08666]/40 resize-none"
+                    className="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#B7CFEB]/40 resize-none"
                   />
                 </div>
 
@@ -459,7 +459,7 @@ function ReviewsSection({ productId, drawerOpen, onDrawerClose, onOpenDrawer, t 
                       value={orderItemId}
                       onChange={(e) => setOrderItemId(e.target.value)}
                       required
-                      className="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#C08666]/40 bg-white"
+                      className="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#B7CFEB]/40 bg-white"
                     >
                       {orderItems
                         .filter(oi => oi.status === "delivered" || oi.status === "completed")
@@ -478,7 +478,7 @@ function ReviewsSection({ productId, drawerOpen, onDrawerClose, onOpenDrawer, t 
                   <input
                     type="file" multiple accept="image/*"
                     onChange={(e) => setImages(Array.from(e.target.files))}
-                    className="w-full text-xs text-gray-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-medium file:bg-[#C08666]/10 file:text-[#C08666] hover:file:bg-[#C08666]/20"
+                    className="w-full text-xs text-gray-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-medium file:bg-[#B7CFEB]/10 file:text-[#B7CFEB] hover:file:bg-[#B7CFEB]/20"
                   />
                   {images.length > 0 && (
                     <p className="text-[11px] text-gray-400 mt-1">{images.length} {t.filesSelected}</p>
@@ -491,7 +491,7 @@ function ReviewsSection({ productId, drawerOpen, onDrawerClose, onOpenDrawer, t 
                 <button
                   type="submit"
                   disabled={submitting || orderItems.length === 0 || !orderItems.some(oi => oi.status === "delivered" || oi.status === "completed")}
-                  className="w-full py-3 bg-[#C08666] hover:bg-[#9a6340] text-white rounded-xl text-sm font-semibold transition disabled:opacity-60"
+                  className="w-full py-3 bg-[#B7CFEB] hover:bg-[#8aaecc] text-white rounded-xl text-sm font-semibold transition disabled:opacity-60"
                 >
                   {submitting ? t.submitting : t.submitReview}
                 </button>
@@ -531,13 +531,13 @@ function ReviewsSection({ productId, drawerOpen, onDrawerClose, onOpenDrawer, t 
             </div>
           ) : reviews.length === 0 ? (
             <div className="text-center py-14">
-              <div className="w-14 h-14 rounded-full bg-[#C08666]/10 flex items-center justify-center mx-auto mb-4">
-                <Star size={24} className="text-[#C08666]" />
+              <div className="w-14 h-14 rounded-full bg-[#B7CFEB]/10 flex items-center justify-center mx-auto mb-4">
+                <Star size={24} className="text-[#B7CFEB]" />
               </div>
               <p className="text-gray-500 text-sm mb-5">{t.noReviews}</p>
               <button
                 onClick={onOpenDrawer}
-                className="px-6 py-2.5 bg-[#C08666] text-white rounded-xl text-sm font-semibold hover:bg-[#9a6340] transition shadow-sm"
+                className="px-6 py-2.5 bg-[#B7CFEB] text-white rounded-xl text-sm font-semibold hover:bg-[#8aaecc] transition shadow-sm"
               >
                 {t.writeFirstReview}
               </button>
@@ -560,7 +560,7 @@ function ReviewsSection({ productId, drawerOpen, onDrawerClose, onOpenDrawer, t 
                       <div className="flex gap-0.5">
                         {Array.from({length:5}).map((_,j)=>(
                           <Star key={j} size={14}
-                            className={j < Number(r.rating) ? "fill-[#C08666] text-[#C08666]" : "text-gray-200 fill-gray-200"} />
+                            className={j < Number(r.rating) ? "fill-[#B7CFEB] text-[#B7CFEB]" : "text-gray-200 fill-gray-200"} />
                         ))}
                       </div>
                       {r.verified_purchase && (
@@ -593,15 +593,15 @@ function ReviewsSection({ productId, drawerOpen, onDrawerClose, onOpenDrawer, t 
 
                     {/* Admin reply */}
                     {r.admin_reply && (
-                      <div className="bg-[#C08666]/5 border border-[#C08666]/15 rounded-xl px-4 py-3 text-xs text-gray-700">
-                        <p className="font-semibold text-[#C08666] mb-1">رد المتجر</p>
+                      <div className="bg-[#B7CFEB]/5 border border-[#B7CFEB]/15 rounded-xl px-4 py-3 text-xs text-gray-700">
+                        <p className="font-semibold text-[#B7CFEB] mb-1">رد المتجر</p>
                         <p className="leading-relaxed">{r.admin_reply}</p>
                       </div>
                     )}
 
                     {/* Footer */}
                     <footer className="pt-3 border-t border-gray-100 flex items-center gap-3">
-                      <div className="w-9 h-9 rounded-full bg-[#C08666]/15 flex items-center justify-center text-[#C08666] font-bold text-xs shrink-0 select-none">
+                      <div className="w-9 h-9 rounded-full bg-[#B7CFEB]/15 flex items-center justify-center text-[#B7CFEB] font-bold text-xs shrink-0 select-none">
                         {initials || "؟"}
                       </div>
                       <div className="min-w-0">
@@ -639,7 +639,11 @@ export default function ProductDetails() {
   useEffect(() => {
     if (!raw) return;
     const canonical = buildProductHandle(raw);
-    if (canonical && productId && canonical !== String(productId)) {
+    // Only redirect if the current URL is a bare numeric ID (e.g. "/products/27").
+    // If it already contains the ID as a prefix (e.g. "27-some-name"), keep it as-is
+    // to avoid a redirect loop caused by minor slug differences.
+    const currentIsNumericOnly = productId && /^\d+$/.test(String(productId));
+    if (canonical && currentIsNumericOnly && canonical !== String(productId)) {
       navigate(lp(`/products/${canonical}`), { replace: true });
     }
   }, [raw, productId, navigate]);
@@ -948,10 +952,10 @@ export default function ProductDetails() {
                 </span>
                 <button
                   onClick={() => setReviewDrawer(true)}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#C08666]/40 text-[#C08666] text-xs font-medium hover:bg-[#C08666]/5 transition-colors"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#B7CFEB]/40 text-[#B7CFEB] text-xs font-medium hover:bg-[#B7CFEB]/5 transition-colors"
                   aria-label={t.writeReview}
                 >
-                  <Star size={12} className="fill-[#C08666]" />
+                  <Star size={12} className="fill-[#B7CFEB]" />
                   {t.writeReview}
                 </button>
               </div>
@@ -962,23 +966,23 @@ export default function ProductDetails() {
               </h1>
 
               {/* Rating row */}
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-3" dir="ltr">
                 <Stars rating={avgRating} />
                 <span className="text-sm font-semibold text-gray-700">{avgRating}</span>
                 <span className="text-sm text-gray-400">({totalReviews} {t.reviews})</span>
               </div>
 
               {/* Price */}
-              <div className="flex items-baseline gap-3">
-                <span className="text-3xl font-bold text-brand-dark">
-                  {priceAfter > 0 ? formatPrice(priceAfter) : raw.currency_code}
-                </span>
+              <div className="flex items-baseline gap-3 flex-row-reverse justify-end">
                 {hasDiscount && (
                   <>
-                    <span className="text-lg text-gray-400 line-through">{formatPrice(priceBefore)}</span>
-                    <span className="text-sm font-semibold text-red-500">{t.save} {discount}%</span>
+                    <span className="text-sm font-semibold text-red-500" dir="ltr">{t.save} {discount}%</span>
+                    <span className="text-lg text-gray-400 line-through" dir="ltr">{formatPrice(priceBefore)}</span>
                   </>
                 )}
+                <span className="text-3xl font-bold text-brand-dark" dir="ltr">
+                  {priceAfter > 0 ? formatPrice(priceAfter) : raw.currency_code}
+                </span>
               </div>
 
               <div className="h-px bg-gray-100" />
@@ -1059,7 +1063,7 @@ export default function ProductDetails() {
               {/* ── Quantity + Add to Cart ─────────────────────────────── */}
               <div className="flex items-center gap-3">
                 {/* Qty stepper */}
-                <div className="flex items-center border border-gray-200 rounded-xl overflow-hidden">
+                <div className="flex items-center border border-gray-200 rounded-xl overflow-hidden" dir="ltr">
                   <button
                     onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                     className="w-10 h-11 flex items-center justify-center hover:bg-gray-50 transition-colors text-gray-600"
@@ -1110,7 +1114,7 @@ export default function ProductDetails() {
 
               {/* Stock badge */}
               {variant?.stock != null && (
-                <p className={`text-xs font-semibold ${variant.stock > 0 ? "text-green-600" : "text-red-500"}`}>
+                <p className={`text-xs font-semibold ${variant.stock > 0 ? "text-green-600" : "text-red-500"}`} dir="ltr">
                   {variant.stock > 0 ? `✓ ${t.inStock} (${variant.stock} ${t.left})` : t.outOfStock}
                 </p>
               )}
@@ -1125,7 +1129,7 @@ export default function ProductDetails() {
                   <div key={label} className="flex flex-col items-center gap-1 p-3 rounded-xl bg-brand-50 text-center">
                     <Icon size={18} className="text-brand" />
                     <p className="text-[11px] font-semibold text-gray-700">{label}</p>
-                    <p className="text-[10px] text-gray-400">{sub}</p>
+                    <p className="text-[10px] text-gray-400" dir="ltr">{sub}</p>
                   </div>
                 ))}
               </div>

@@ -1,223 +1,156 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import ProductCard from "../ui/ProductCard";
-import Button      from "../ui/Button";
 import { useProducts }       from "../../hooks/useProducts";
 import { useRootCategories } from "../../hooks/useRootCategories";
 import { useLang }           from "../../context/LanguageContext";
 import { useLangPath }       from "../../hooks/useLangPath";
 
 const T = {
-  en: { viewAll: "View All" },
-  ar: { viewAll: "عرض الكل" },
+  en: { heading: "Shop by Category", viewAll: "View All" },
+  ar: { heading: "تسوق حسب الفئة",   viewAll: "عرض الكل" },
 };
 
-/* ── Fade-up on scroll ───────────────────────────────────────────────────── */
-function useFadeUp(threshold = 0.05) {
+function useFadeUp() {
   const ref = useRef(null);
   const [vis, setVis] = useState(false);
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const rect = el.getBoundingClientRect();
-    if (rect.top < window.innerHeight) { setVis(true); return; }
+    if (el.getBoundingClientRect().top < window.innerHeight) { setVis(true); return; }
     const obs = new IntersectionObserver(
       ([e]) => { if (e.isIntersecting) { setVis(true); obs.disconnect(); } },
-      { threshold }
+      { threshold: 0.05 }
     );
     obs.observe(el);
     return () => obs.disconnect();
-  }, [threshold]);
+  }, []);
   return [ref, vis];
 }
 
-/* ── Skeleton product card ───────────────────────────────────────────────── */
 function SkeletonCard() {
   return (
-    <div className="snap-start shrink-0 w-[155px] sm:w-[210px] md:w-[240px] lg:w-[260px] overflow-hidden border border-gray-100 bg-white animate-pulse">
-      <div className="aspect-[3/4] bg-gray-100" />
+    <div className="rounded-sm overflow-hidden border border-gray-100 bg-white animate-pulse">
+      <div className="aspect-square bg-gray-100" />
       <div className="p-3 space-y-2">
         <div className="h-2.5 w-1/3 bg-gray-100 rounded" />
-        <div className="h-3   w-3/4 bg-gray-100 rounded" />
-        <div className="h-8   w-full bg-gray-100 rounded mt-2" />
+        <div className="h-3 w-3/4 bg-gray-100 rounded" />
       </div>
     </div>
   );
 }
 
-/* ── One category row ────────────────────────────────────────────────────── */
-function CategoryRow({ category, animDelay }) {
-  const [ref, vis] = useFadeUp();
-  const trackRef   = useRef(null);
-  const [canLeft,  setCanLeft]  = useState(false);
-  const [canRight, setCanRight] = useState(true);
-
+export default function CategoryShelf() {
+  const { categories, loading: catsLoading } = useRootCategories();
   const { lang } = useLang();
   const lp       = useLangPath();
-  const tr = T[lang] ?? T.ar;
+  const tr       = T[lang] ?? T.ar;
+  const [ref, vis] = useFadeUp();
+  const [active, setActive] = useState(null);
 
-  // Fetch real products for this category by ID
-  const { products, loading } = useProducts({ category_id: category.id });
-
-  const CARD_W = 260;
-
-  const update = useCallback(() => {
-    const el = trackRef.current;
-    if (!el) return;
-    setCanLeft(el.scrollLeft > 4);
-    setCanRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
-  }, []);
+  const { products, loading: prodsLoading } = useProducts({
+    category_id: active?.id,
+    per_page: 8,
+  });
 
   useEffect(() => {
-    const el = trackRef.current;
-    if (!el) return;
-    update();
-    el.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update, { passive: true });
-    return () => {
-      el.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
-    };
-  }, [update, products]);
+    if (!catsLoading && categories.length > 0 && !active) {
+      setActive(categories[0]);
+    }
+  }, [categories, catsLoading, active]);
 
-  function scroll(dir) {
-    trackRef.current?.scrollBy({ left: dir * CARD_W * 2, behavior: "smooth" });
+  if (catsLoading) {
+    return (
+      <section className="py-14 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between mb-8">
+            <div className="h-7 w-40 bg-gray-100 rounded animate-pulse" />
+            <div className="flex gap-6">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <div key={i} className="h-4 w-20 bg-gray-100 rounded animate-pulse" />
+              ))}
+            </div>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+            {Array.from({ length: 8 }).map((_, i) => <SkeletonCard key={i} />)}
+          </div>
+        </div>
+      </section>
+    );
   }
 
-  // Don't render empty rows — but only after the row is visible AND fetch finished
-  const [stableEmpty, setStableEmpty] = useState(false);
-  useEffect(() => {
-    if (!vis) {
-      setStableEmpty(false);
-      return;
-    }
-    if (!loading && products.length === 0) {
-      const t = setTimeout(() => setStableEmpty(true), 800);
-      return () => clearTimeout(t);
-    } else {
-      setStableEmpty(false);
-    }
-  }, [loading, products.length, vis]);
-
-  if (stableEmpty) return null;
+  if (!categories.length) return null;
 
   return (
-    <div
-      ref={ref}
-      className={vis ? "animate-fade-up" : "opacity-0"}
-      style={{ animationDelay: `${animDelay}ms` }}
-    >
-      {/* ── Row header ── */}
-      <div className="flex items-center justify-between mb-8 mt-2 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-        <h3 className="font-serif text-2xl md:text-3xl font-semibold text-gray-900 tracking-tight capitalize">
-          {category.name}
-        </h3>
-        <div className="flex gap-2">
-          <button
-            onClick={() => scroll(-1)}
-            disabled={!canLeft}
-            aria-label="Scroll left"
-            className="w-9 h-9 rounded-full border border-gray-200 flex items-center justify-center text-gray-500 hover:border-brand hover:text-brand disabled:opacity-20 disabled:pointer-events-none transition-colors"
-          >
-            <ChevronLeft size={16} />
-          </button>
-          <button
-            onClick={() => scroll(1)}
-            disabled={!canRight}
-            aria-label="Scroll right"
-            className="w-9 h-9 rounded-full border border-gray-200 flex items-center justify-center text-gray-500 hover:border-brand hover:text-brand disabled:opacity-20 disabled:pointer-events-none transition-colors"
-          >
-            <ChevronRight size={16} />
-          </button>
-        </div>
-      </div>
+    <section id="category-shelf" ref={ref} className="py-14 bg-white">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
-      {/* ── Scrollable track ── */}
-      <div className="relative">
+        {/* ── Header: title then filters below ── */}
         <div
-          className="pointer-events-none absolute left-0 top-0 bottom-0 w-8 z-10 transition-opacity duration-300"
-          style={{ background: "linear-gradient(to right,white,transparent)", opacity: canLeft ? 1 : 0 }}
-        />
-        <div
-          className="pointer-events-none absolute right-0 top-0 bottom-0 w-8 z-10 transition-opacity duration-300"
-          style={{ background: "linear-gradient(to left,white,transparent)", opacity: canRight ? 1 : 0 }}
-        />
-
-        <div
-          ref={trackRef}
-          className="flex gap-3 sm:gap-4 overflow-x-auto scroll-smooth snap-x snap-mandatory pb-1
-            [scrollbar-width:none] [&::-webkit-scrollbar]:hidden
-            px-4 sm:px-6 lg:px-8"
-          style={{ touchAction: "pan-x pan-y" }}
+          className={`mb-8 ${vis ? "animate-fade-up" : "opacity-0"}`}
         >
-          {loading
-            ? Array.from({ length: 5 }).map((_, i) => <SkeletonCard key={i} />)
-            : products.map((p, i) => (
-                <div
-                  key={p.id}
-                  className="snap-start shrink-0 w-[155px] xs:w-[170px] sm:w-[210px] md:w-[240px] lg:w-[260px]"
-                  style={vis
-                    ? { animation: `card-in 0.4s ease-out ${i * 55}ms both` }
-                    : { visibility: "hidden" }
+          {/* Title */}
+          <h2 className="font-serif text-2xl md:text-3xl font-semibold text-gray-900 tracking-tight mb-6">
+            {tr.heading}
+          </h2>
+
+          {/* Filters — simple text tabs */}
+          <div className="flex items-center gap-6 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {categories.map((cat) => (
+              <button
+                key={cat.id}
+                onClick={() => setActive(cat)}
+                className={`
+                  whitespace-nowrap pb-1 text-sm font-medium transition-all duration-200
+                  ${active?.id === cat.id
+                    ? "text-gray-900 border-b-2 border-gray-900"
+                    : "text-gray-400 hover:text-gray-700 border-b-2 border-transparent"
                   }
-                >
-                  <ProductCard {...p} />
-                </div>
-              ))
-          }
+                `}
+              >
+                {cat.name}
+              </button>
+            ))}
+          </div>
         </div>
-      </div>
 
-      {/* ── View all ── */}
-      <div className="mt-6 flex justify-center">
-        <Button
-          as={Link}
-          to={lp(`/collections/${category.slug}`)}
-          variant="outline"
-          size="sm"
+        {/* ── Products Grid ── */}
+        <div
+          className={`${vis ? "animate-fade-up" : "opacity-0"}`}
+          style={{ animationDelay: "100ms" }}
         >
-          {tr.viewAll} {category.name}
-          <svg viewBox="0 0 16 16" fill="none" className="w-3 h-3 ml-1.5" aria-hidden="true">
-            <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/>
-          </svg>
-        </Button>
-      </div>
-    </div>
-  );
-}
+          {prodsLoading ? (
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-5">
+              {Array.from({ length: 8 }).map((_, i) => <SkeletonCard key={i} />)}
+            </div>
+          ) : products.length > 0 ? (
+            <>
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-5 items-stretch">
+                {products.map((product, i) => (
+                  <div
+                    key={product.id}
+                    className="opacity-0 animate-card-in flex flex-col"
+                    style={{ animationDelay: `${i * 40}ms`, animationFillMode: "forwards" }}
+                  >
+                    <ProductCard {...product} />
+                  </div>
+                ))}
+              </div>
 
-/* ── Skeleton row ────────────────────────────────────────────────────────── */
-function SkeletonRow() {
-  return (
-    <div className="animate-pulse">
-      <div className="flex items-center justify-between mb-5 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-        <div className="h-7 w-32 bg-gray-100 rounded" />
-        <div className="flex gap-2">
-          <div className="w-9 h-9 rounded-full bg-gray-100" />
-          <div className="w-9 h-9 rounded-full bg-gray-100" />
+              <div className="mt-8 flex justify-center">
+                <Link
+                  to={lp(`/collections/${active?.slug || ""}`)}
+                  className="inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-gray-700 hover:text-gray-900 transition-colors duration-200 pb-1 border-b border-gray-400 hover:border-gray-900"
+                >
+                  {tr.viewAll} {active?.name}
+                </Link>
+              </div>
+            </>
+          ) : (
+            <p className="text-center py-16 text-gray-400 text-sm">لا توجد منتجات في هذه الفئة</p>
+          )}
         </div>
-      </div>
-      <div className="flex gap-4 overflow-hidden px-4 sm:px-6 lg:px-8">
-        {Array.from({ length: 5 }).map((_, i) => <SkeletonCard key={i} />)}
-      </div>
-    </div>
-  );
-}
 
-/* ── Main export ─────────────────────────────────────────────────────────── */
-export default function CategoryShelf() {
-  const { categories, loading } = useRootCategories();
-
-  return (
-    <section id="category-shelf" className="py-12 md:py-20 bg-white">
-      <div className="space-y-14 md:space-y-20">
-        {loading
-          ? Array.from({ length: 3 }).map((_, i) => <SkeletonRow key={i} />)
-          : categories.map((cat, i) => (
-              <CategoryRow key={cat.id} category={cat} animDelay={i * 60} />
-            ))
-        }
       </div>
     </section>
   );

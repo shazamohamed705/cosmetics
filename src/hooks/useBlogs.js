@@ -9,21 +9,30 @@ export function useBlogs(params = {}) {
   const key = `blogs_cache_${lang}_${paramsKey}`;
 
   const cached = cacheGet(key);
-  const [blogs,   setBlogs]   = useState(cached?.items ?? []);
-  const [meta,    setMeta]    = useState(cached?.meta  ?? {});
-  const [loading, setLoading] = useState(!cached);
+  // Don't use cache if items array is empty — might be stale
+  const validCache = cached?.items?.length > 0 ? cached : null;
+
+  const [blogs,   setBlogs]   = useState(validCache?.items ?? []);
+  const [meta,    setMeta]    = useState(validCache?.meta  ?? {});
+  const [loading, setLoading] = useState(!validCache);
   const [error,   setError]   = useState(null);
 
   useEffect(() => {
     const hit = cacheGet(key);
-    if (hit) { setBlogs(hit.items); setMeta(hit.meta); setLoading(false); return; }
+    // Skip cache if empty
+    if (hit?.items?.length > 0) {
+      setBlogs(hit.items);
+      setMeta(hit.meta);
+      setLoading(false);
+      return;
+    }
 
     setLoading(true);
     getBlogs(JSON.parse(paramsKey))
       .then(({ items, meta: m }) => {
         setBlogs(items);
         setMeta(m);
-        cacheSet(key, { items, meta: m });
+        if (items.length > 0) cacheSet(key, { items, meta: m });
       })
       .catch(setError)
       .finally(() => setLoading(false));

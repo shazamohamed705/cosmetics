@@ -75,13 +75,9 @@ export default function Newsletter() {
   return (
     <section
       id="newsletter"
-      className="relative py-12 sm:py-16 md:py-24 overflow-hidden bg-cover bg-center bg-no-repeat"
-      style={{
-        backgroundImage: `url('/dist/Elegant Ivory Silk Waves.png')`,
-      }}
+      className="relative py-16 sm:py-20 md:py-28 overflow-hidden bg-cover bg-center bg-no-repeat"
+      style={{ backgroundImage: `url('/logo.png')` }}
     >
-      {/* Dark overlay */}
-      <div className="absolute inset-0 bg-black/20" aria-hidden="true" />
 
       <div className="relative max-w-2xl mx-auto px-4 sm:px-6 text-center">
         {submitted ? (
@@ -91,15 +87,18 @@ export default function Newsletter() {
           </div>
         ) : (
           <>
-            <h2 className="font-serif text-2xl sm:text-3xl md:text-4xl font-semibold text-black leading-tight">
-              {tr.titlePre}<br />
+            <h2 className="font-serif text-2xl sm:text-3xl md:text-4xl font-semibold text-gray-900 leading-tight">
+              {isAr
+                ? <>احصل على خصم فوري <span dir="ltr" className="inline-block">10%</span></>
+                : tr.titlePre
+              }<br />
               {tr.titleBold}{" "}
               <span style={{ color: "#C08666" }}>✦</span>
             </h2>
-            <p className="mt-3 text-xs sm:text-sm text-black/80 leading-relaxed px-2">
+            <p className="mt-3 text-xs sm:text-sm text-gray-700 leading-relaxed px-2">
               {tr.subtitle}{" "}
-              <span className="font-medium text-black">{tr.subOffers}</span>{tr.sep}
-              <span className="font-medium text-black">{tr.subEarly}</span>{" "}
+              <span className="font-medium text-gray-900">{tr.subOffers}</span>{tr.sep}
+              <span className="font-medium text-gray-900">{tr.subEarly}</span>{" "}
               {tr.subMid}
             </p>
 
@@ -147,7 +146,7 @@ export default function Newsletter() {
               <p id="nl-error" role="alert" className="mt-2 text-xs text-red-300">{error}</p>
             )}
 
-            <p className="mt-3 text-xs text-black/50">{tr.fineprint}</p>
+            <p className="mt-3 text-xs text-gray-600">{tr.fineprint}</p>
           </>
         )}
       </div>

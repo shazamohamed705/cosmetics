@@ -1,5 +1,5 @@
 /* ─── Google Fonts — must be first ─────────────────────────────────────── */
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap");
 
 /* ─── Calvino Arabic Trial — local font ─────────────────────────────────── */
 /*
@@ -14,6 +14,9 @@
   font-weight: 400;
   font-style: normal;
   font-display: swap;
+  unicode-range: U+0600-U+06FF, U+0750-U+077F, U+08A0-U+08FF,
+                 U+FB50-U+FDFF, U+FE70-U+FEFF, U+200C-U+200F,
+                 U+2010-U+2011, U+25CC;
 }
 
 @font-face {
@@ -22,6 +25,8 @@
   font-weight: 400;
   font-style: italic;
   font-display: swap;
+  unicode-range: U+0600-U+06FF, U+0750-U+077F, U+08A0-U+08FF,
+                 U+FB50-U+FDFF, U+FE70-U+FEFF, U+200C-U+200F;
 }
 
 @font-face {
@@ -30,6 +35,8 @@
   font-weight: 600;
   font-style: normal;
   font-display: swap;
+  unicode-range: U+0600-U+06FF, U+0750-U+077F, U+08A0-U+08FF,
+                 U+FB50-U+FDFF, U+FE70-U+FEFF, U+200C-U+200F;
 }
 
 @font-face {
@@ -38,38 +45,48 @@
   font-weight: 600;
   font-style: italic;
   font-display: swap;
+  unicode-range: U+0600-U+06FF, U+0750-U+077F, U+08A0-U+08FF,
+                 U+FB50-U+FDFF, U+FE70-U+FEFF, U+200C-U+200F;
 }
 
 @font-face {
   font-family: "Calvino Arabic";
-  src: url("./assets/fonts/Calvino_Arabic_Trial_Bold.ttf") format("truetype");
+  src: url("./dist/assets/fonts/Calvino_Arabic_Trial_Bold.ttf") format("truetype");
   font-weight: 700;
   font-style: normal;
   font-display: swap;
+  unicode-range: U+0600-U+06FF, U+0750-U+077F, U+08A0-U+08FF,
+                 U+FB50-U+FDFF, U+FE70-U+FEFF, U+200C-U+200F;
 }
 
 @font-face {
   font-family: "Calvino Arabic";
-  src: url("./assets/fonts/Calvino_Arabic_Trial_Bold_Italic.ttf") format("truetype");
+  src: url("./dist/assets/fonts/Calvino_Arabic_Trial_Bold.ttf") format("truetype");
   font-weight: 700;
   font-style: italic;
   font-display: swap;
+  unicode-range: U+0600-U+06FF, U+0750-U+077F, U+08A0-U+08FF,
+                 U+FB50-U+FDFF, U+FE70-U+FEFF, U+200C-U+200F;
 }
 
 @font-face {
   font-family: "Calvino Arabic";
-  src: url("./assets/fonts/Calvino_Arabic_Trial_ExtraBold.ttf") format("truetype");
+  src: url("./dist/assets/fonts/Calvino_Arabic_Trial_Bold.ttf") format("truetype");
   font-weight: 800;
   font-style: normal;
   font-display: swap;
+  unicode-range: U+0600-U+06FF, U+0750-U+077F, U+08A0-U+08FF,
+                 U+FB50-U+FDFF, U+FE70-U+FEFF, U+200C-U+200F;
 }
 
 @font-face {
   font-family: "Calvino Arabic";
-  src: url("./assets/fonts/Calvino_Arabic_Trial_ExtraBold_Italic.ttf") format("truetype");
+  src: url("./dist/assets/fonts/Calvino_Arabic_Trial_ExtraBold_Italic.ttf") format("truetype");
   font-weight: 800;
   font-style: italic;
   font-display: swap;
+  unicode-range: U+0600-U+06FF, U+0750-U+077F, U+08A0-U+08FF,
+                 U+FB50-U+FDFF, U+FE70-U+FEFF, U+200C-U+200F;
 }
 
 @import "tailwindcss";
@@ -77,22 +94,22 @@
 /* ─── Brand theme tokens (Tailwind v4 CSS-first config) ─────────────────── */
 @theme {
   /* Brand palette */
-  --color-brand-DEFAULT: #C08666;
-  --color-brand-light:   #d4a48a;
-  --color-brand-dark:    #9a6340;
-  --color-brand-50:      #faf4ef;
-  --color-brand-100:     #f2e4d6;
-  --color-brand-200:     #e4c9ad;
-  --color-brand-300:     #d4a48a;
-  --color-brand-400:     #c99070;
-  --color-brand-500:     #C08666;
-  --color-brand-600:     #a86e50;
-  --color-brand-700:     #8c5840;
-  --color-brand-800:     #724534;
-  --color-brand-900:     #5a3427;
+  --color-brand-DEFAULT: #B7CFEB;
+  --color-brand-light:   #d0e3f4;
+  --color-brand-dark:    #8aaecc;
+  --color-brand-50:      #f0f6fc;
+  --color-brand-100:     #ddeaf7;
+  --color-brand-200:     #c5d9ef;
+  --color-brand-300:     #B7CFEB;
+  --color-brand-400:     #9bbde0;
+  --color-brand-500:     #B7CFEB;
+  --color-brand-600:     #8aaecc;
+  --color-brand-700:     #6490b0;
+  --color-brand-800:     #4a7291;
+  --color-brand-900:     #345570;
 
   /* Typography */
-  --font-sans:   "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-sans:   "Cormorant Garamond", ui-serif, Georgia, serif;
   --font-serif:  "Playfair Display", ui-serif, Georgia, serif;
   --font-arabic: "Calvino Arabic", ui-sans-serif, system-ui, sans-serif;
 }
@@ -132,6 +149,16 @@
 @keyframes hero-progress {
   from { width: 0%; }
   to   { width: 100%; }
+}
+
+/* ─── Hero text fade-in-up ──────────────────────────────────────────────── */
+@keyframes fade-in-up {
+  from { opacity: 0; transform: translateY(28px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in-up {
+  animation: fade-in-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 /* ─── Product card stagger-in ───────────────────────────────────────────── */
@@ -205,8 +232,8 @@
 
 /* ─── Glow effect on hover (for buttons/cards) ──────────────────────────── */
 @keyframes glow-pulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(192, 134, 102, 0); }
-  50%      { box-shadow: 0 0 20px 4px rgba(192, 134, 102, 0.15); }
+  0%, 100% { box-shadow: 0 0 0 0 rgba(183, 207, 235, 0); }
+  50%      { box-shadow: 0 0 20px 4px rgba(183, 207, 235, 0.35); }
 }
 
 .hover-glow:hover {
@@ -215,9 +242,9 @@
 
 /* ─── Trust icon pulse ring ─────────────────────────────────────────────── */
 @keyframes ring-pulse {
-  0%   { box-shadow: 0 0 0 0 rgba(192,134,102,0.35); }
-  70%  { box-shadow: 0 0 0 10px rgba(192,134,102,0); }
-  100% { box-shadow: 0 0 0 0 rgba(192,134,102,0); }
+  0%   { box-shadow: 0 0 0 0 rgba(183,207,235,0.5); }
+  70%  { box-shadow: 0 0 0 10px rgba(183,207,235,0); }
+  100% { box-shadow: 0 0 0 0 rgba(183,207,235,0); }
 }
 
 .trust-icon-ring:hover {
@@ -309,27 +336,27 @@
 
 /* text-color hover fixes */
 .hover\:text-white:hover  { color: #ffffff; }
-.hover\:text-brand:hover  { color: #C08666; }
+.hover\:text-brand:hover  { color: #B7CFEB; }
 
 /* bg-color base fixes — ensure bg-brand always renders even in idle state */
-.bg-brand        { background-color: #C08666; }
-.bg-brand-dark   { background-color: #9a6340; }
-.bg-brand-50     { background-color: #faf4ef; }
-.bg-brand-100    { background-color: #f2e4d6; }
+.bg-brand        { background-color: #B7CFEB; }
+.bg-brand-dark   { background-color: #8aaecc; }
+.bg-brand-50     { background-color: #f0f6fc; }
+.bg-brand-100    { background-color: #ddeaf7; }
 
 /* bg-color hover fixes — ensure bg-brand is always applied on hover */
-.hover\:bg-brand:hover    { background-color: #C08666; }
-.hover\:bg-brand-dark:hover { background-color: #9a6340; }
-.hover\:bg-brand-50:hover { background-color: #faf4ef; }
+.hover\:bg-brand:hover    { background-color: #B7CFEB; }
+.hover\:bg-brand-dark:hover { background-color: #8aaecc; }
+.hover\:bg-brand-50:hover { background-color: #f0f6fc; }
 
 /* group-hover fixes */
 .group:hover .group-hover\:text-white  { color: #ffffff; }
-.group:hover .group-hover\:text-brand  { color: #C08666; }
-.group:hover .group-hover\:bg-brand    { background-color: #C08666; }
-.group:hover .group-hover\:border-brand { border-color: #C08666; }
+.group:hover .group-hover\:text-brand  { color: #B7CFEB; }
+.group:hover .group-hover\:bg-brand    { background-color: #B7CFEB; }
+.group:hover .group-hover\:border-brand { border-color: #B7CFEB; }
 
 /* active state fixes */
-.active\:bg-brand-dark:active { background-color: #9a6340; }
+.active\:bg-brand-dark:active { background-color: #8aaecc; }
 
 /* ─── Base styles ───────────────────────────────────────────────────────── */
 *,
@@ -364,18 +391,26 @@ body {
 [lang="ar"],
 [lang="ar-EG"],
 [lang="ar-SA"] {
-  font-family: "Calvino Arabic", "Inter", ui-sans-serif, system-ui, sans-serif;
+  font-family: "Calvino Arabic", "Cormorant Garamond", ui-serif, Georgia, serif;
 }
 
 /* RTL direction helper — apply when switching to Arabic */
 [dir="rtl"],
 [dir="rtl"] * {
-  font-family: "Calvino Arabic", "Inter", ui-sans-serif, system-ui, sans-serif;
+  font-family: "Calvino Arabic", "Cormorant Garamond", ui-serif, Georgia, serif !important;
+}
+
+/* Force Western (ASCII) digits everywhere — prevent Arabic-Indic digit substitution */
+[dir="rtl"] [dir="ltr"],
+[dir="rtl"] .price,
+[dir="rtl"] span[dir="ltr"] {
+  font-family: "Cormorant Garamond", ui-serif, Georgia, serif !important;
+  unicode-bidi: isolate;
 }
 
 /* Utility class for manual use on specific Arabic elements */
 .font-arabic {
-  font-family: "Calvino Arabic", "Inter", ui-sans-serif, system-ui, sans-serif;
+  font-family: "Calvino Arabic", "Cormorant Garamond", ui-serif, Georgia, serif;
 }
 
 #root {
@@ -386,4 +421,27 @@ body {
 @keyframes slideUp {
   from { opacity: 0; transform: translate(-50%, 1rem); }
   to   { opacity: 1; transform: translate(-50%, 0);    }
+}
+
+/* ─── Ken Burns — subtle pan/zoom for hero & promo banners ─────────────── */
+@keyframes ken-burns {
+  0%   { transform: scale(1)    translateX(0)      translateY(0); }
+  50%  { transform: scale(1.04) translateX(-0.5%)  translateY(-0.5%); }
+  100% { transform: scale(1.06) translateX(-1%)    translateY(0); }
+}
+
+.animate-ken-burns {
+  animation: ken-burns 8s ease-in-out forwards;
+  transform-origin: center center;
+  will-change: transform;
+}
+
+/* ─── Fix: numbers always LTR in Arabic context ─────────────────────────── */
+/* Calvino Arabic covers Arabic letters only (via unicode-range).            */
+/* This rule ensures digits/prices render left-to-right inside RTL layouts. */
+[dir="rtl"] .price,
+[dir="rtl"] [data-price],
+[dir="rtl"] .tabular-nums {
+  direction: ltr;
+  unicode-bidi: embed;
 }

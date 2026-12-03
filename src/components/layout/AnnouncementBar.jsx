@@ -52,7 +52,7 @@ export default function AnnouncementBar() {
 
   return (
     <div
-      style={{ backgroundColor: "#C18665" }}
+      style={{ backgroundColor: "#A097D6" }}
       className="fixed top-0 left-0 right-0 w-full h-10 min-h-[40px] flex items-center z-40 overflow-hidden"
       role="banner"
       aria-label="Announcement"

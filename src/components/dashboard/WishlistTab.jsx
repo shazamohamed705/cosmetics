@@ -31,11 +31,15 @@ const T = {
 };
 
 function normaliseItem(raw) {
+  // thumbnail can be a string OR an array of URLs
+  const thumb = raw.thumbnail ?? raw.image ?? null;
+  const image = Array.isArray(thumb) ? (thumb[0] ?? null) : thumb;
+
   return {
     id      : raw.id,
     name    : raw.name ?? "Product",
     handle  : raw.slug ?? raw.id,
-    image   : raw.thumbnail ?? raw.image ?? null,
+    image,
     price   : parseFloat(raw.price_after_discount ?? raw.price ?? 0),
     currency: raw.currency_code ?? raw.currency ?? "USD",
   };
@@ -160,10 +164,9 @@ export default function WishlistTab() {
               </Link>
 
               <p className="text-sm font-semibold text-brand mb-2.5">
-                {item.price.toLocaleString("en-US", {
-                  style   : "currency",
-                  currency: item.currency,
-                })}
+                <span dir="ltr" style={{ fontFamily: "'Inter', ui-sans-serif, system-ui, sans-serif" }}>
+                  {item.price.toFixed(2)} {item.currency}
+                </span>
               </p>
 
               <button

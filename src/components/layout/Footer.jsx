@@ -10,56 +10,74 @@ import { useSiteSettings }    from "../../hooks/useSiteSettings";
 import { useLang }            from "../../context/LanguageContext";
 import { useLangPath }        from "../../hooks/useLangPath";
 
+/* ── Brand colour ─────────────────────────────────────────────────── */
+const BG         = "#F2EFF9";
+const BG_BOTTOM  = "#D7D0E8";
+const BORDER     = "rgba(32, 30, 43, 0.12)";
+const MUTED      = "#6b6480";
+const LINK       = "#3d3858";
+const HEADING    = "#201E2B";
+const ACCENT     = "#201E2B";
+
 /* ── Translations ─────────────────────────────────────────────────── */
-const t = {
+const T = {
   en: {
-    shop:        "Shop",
-    quickLinks:  "Quick Links",
-    aboutUs:     "About Us",
-    ourStory:    "Our Story",
-    contactUs:   "Contact Us",
-    shipping:    "Shipping Policy",
-    returns:     "Return & Refund Policy",
-    privacy:     "Privacy Policy",
-    rights:      "All rights reserved.",
+    shop:       "Shop",
+    quickLinks: "Quick Links",
+    aboutUs:    "About Us",
+    ourStory:   "Our Story",
+    contactUs:  "Contact Us",
+    shipping:   "Shipping Policy",
+    returns:    "Return & Refund Policy",
+    privacy:    "Privacy Policy",
+    trackOrder: "Track Your Order",
+    rights:     "All rights reserved.",
+    followUs:   "Follow Us",
+    contact:    "Contact",
+    blog:       "Blog",
   },
   ar: {
-    shop:        "تسوق",
-    quickLinks:  "روابط سريعة",
-    aboutUs:     "من نحن",
-    ourStory:    "قصتنا",
-    contactUs:   "تواصل معنا",
-    shipping:    "سياسة الشحن",
-    returns:     "سياسة الإرجاع والاسترداد",
-    privacy:     "سياسة الخصوصية",
-    rights:      "جميع الحقوق محفوظة.",
+    shop:       "تسوق",
+    quickLinks: "روابط سريعة",
+    aboutUs:    "من نحن",
+    ourStory:   "قصتنا",
+    contactUs:  "تواصل معنا",
+    shipping:   "سياسة الشحن",
+    returns:    "سياسة الإرجاع والاسترداد",
+    privacy:    "سياسة الخصوصية",
+    trackOrder: "تتبع طلبك",
+    rights:     "جميع الحقوق محفوظة.",
+    followUs:   "تابعنا",
+    contact:    "التواصل",
+    blog:       "المدونة",
   },
 };
 
 /* ── Static columns ───────────────────────────────────────────────── */
-function buildStaticColumns(siteName, tr) {
+function buildStaticColumns(tr, lp) {
   return [
     {
       heading: tr.quickLinks,
       links: [
-        { label: tr.shipping, to: "/shipping" },
-        { label: tr.returns,  to: "/returns" },
-        { label: tr.privacy,  to: "/privacy" },
+        { label: tr.trackOrder, to: lp("/orders") },
+        { label: tr.shipping,   to: lp("/shipping") },
+        { label: tr.returns,    to: lp("/returns") },
+        { label: tr.privacy,    to: lp("/privacy") },
+        { label: tr.blog,       to: lp("/blog") },
       ],
     },
     {
       heading: tr.aboutUs,
       links: [
-        { label: tr.ourStory,  to: "/about" },
-        { label: tr.contactUs, to: "/contact" },
+        { label: tr.ourStory,  to: lp("/about") },
+        { label: tr.contactUs, to: lp("/contact") },
       ],
     },
   ];
 }
 
-/* ── Social icon map — matches API slugs ─────────────────────────── */
+/* ── Social icons ─────────────────────────────────────────────────── */
 function SocialIcon({ slug, link, size = 18 }) {
-  // Detect platform from the link URL first (reliable), fallback to slug
   const url = (link || "").toLowerCase();
   const s   = url.includes("instagram")  ? "instagram"
             : url.includes("tiktok")     ? "tiktok"
@@ -102,7 +120,6 @@ function SocialIcon({ slug, link, size = 18 }) {
       <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.746l7.73-8.835L1.254 2.25H8.08l4.253 5.622 5.911-5.622zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
     </svg>
   );
-  // Generic globe fallback
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
       <circle cx="12" cy="12" r="10"/>
@@ -111,78 +128,50 @@ function SocialIcon({ slug, link, size = 18 }) {
   );
 }
 
-/* ── Payment icons (inline SVG paths) ───────────────────────────── */
+/* ── Payment icons ───────────────────────────────────────────────── */
 const paymentIcons = [
-  { id: "amex",       label: "American Express", color: "#2671B9", text: "AMEX" },
-  { id: "applepay",   label: "Apple Pay",         color: "#000",    text: "Apple Pay" },
-  { id: "diners",     label: "Diners Club",       color: "#004B97", text: "Diners" },
-  { id: "discover",   label: "Discover",          color: "#FF6600", text: "Discover" },
-  { id: "googlepay",  label: "Google Pay",        color: "#4285F4", text: "G Pay" },
-  { id: "jcb",        label: "JCB",               color: "#003087", text: "JCB" },
-  { id: "mastercard", label: "Mastercard",        color: "#EB001B", text: "MC" },
-  { id: "visa",       label: "Visa",              color: "#1A1F71", text: "VISA" },
+  { id: "visa",       label: "Visa",              text: "VISA" },
+  { id: "mastercard", label: "Mastercard",        text: "MC" },
+  { id: "amex",       label: "American Express",  text: "AMEX" },
+  { id: "applepay",   label: "Apple Pay",         text: "Apple Pay" },
+  { id: "googlepay",  label: "Google Pay",        text: "G Pay" },
+  { id: "mada",       label: "Mada",              text: "mada" },
 ];
 
-/* ── Contact info block ─────────────────────────── */
-function ContactBlock({ phone, email, className = "" }) {
-  return (
-    <div className={`space-y-2 text-sm text-gray-600 ${className}`}>
-      {email && (
-        <a
-          href={email.value.startsWith("http") ? email.value : `mailto:${email.value}`}
-          className="flex items-center gap-2 hover:text-brand transition-colors"
-        >
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-            <rect x="2" y="4" width="20" height="16" rx="2"/>
-            <path d="M2 7l10 7 10-7"/>
-          </svg>
-          {email.name || email.value}
-        </a>
-      )}
-      {phone && (
-        <a
-          href={
-            phone.value.startsWith("wa.me") || phone.value.startsWith("https://wa.me")
-              ? (phone.value.startsWith("http") ? phone.value : `https://${phone.value}`)
-              : `tel:${phone.value}`
-          }
-          target={phone.value.includes("wa.me") ? "_blank" : undefined}
-          rel={phone.value.includes("wa.me") ? "noopener noreferrer" : undefined}
-          className="flex items-center gap-2 hover:text-brand transition-colors"
-        >
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-            <path d="M3 5a2 2 0 0 1 2-2h3.28a1 1 0 0 1 .948.684l1.498 4.493a1 1 0 0 1-.502 1.21l-2.257 1.13a11.042 11.042 0 0 0 5.516 5.516l1.13-2.257a1 1 0 0 1 1.21-.502l4.493 1.498a1 1 0 0 1 .684.949V19a2 2 0 0 1-2 2h-1C9.716 21 3 14.284 3 6V5z" strokeLinecap="round" strokeLinejoin="round"/>
-          </svg>
-          {phone.name || phone.value}
-        </a>
-      )}
-    </div>
-  );
-}
-function AccordionColumn({ heading, links, lp }) {
+/* ── Mobile accordion ────────────────────────────────────────────── */
+function AccordionColumn({ heading, links, isRtl }) {
   const [open, setOpen] = useState(false);
   return (
-    <div className="border-b border-gray-200">
+    <div style={{ borderBottom: `1px solid ${BORDER}` }}>
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="w-full flex items-center justify-between py-4 text-left"
+        className="w-full flex items-center justify-between py-4"
+        style={{ textAlign: isRtl ? "right" : "left" }}
         aria-expanded={open}
       >
-        <span className="text-xs font-semibold uppercase tracking-widest text-gray-900">
+        <span
+          className="text-xs font-bold uppercase tracking-widest"
+          style={{ color: HEADING }}
+        >
           {heading}
         </span>
         <ChevronDown
-          size={16}
-          className={`text-gray-500 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+          size={15}
+          style={{ color: MUTED }}
+          className={`transition-transform duration-200 flex-shrink-0 ${open ? "rotate-180" : ""} ${isRtl ? "mr-auto ml-0" : ""}`}
           aria-hidden="true"
         />
       </button>
       {open && (
-        <ul className="pb-4 space-y-3 pl-0">
+        <ul className="pb-4 space-y-3">
           {links.map((l) => (
             <li key={l.to}>
-              <Link to={l.to} className="text-sm text-brand hover:underline transition-colors">
+              <Link
+                to={l.to}
+                className="text-sm transition-colors hover:opacity-100"
+                style={{ color: LINK, opacity: 0.85 }}
+              >
                 {l.label}
               </Link>
             </li>
@@ -193,24 +182,21 @@ function AccordionColumn({ heading, links, lp }) {
   );
 }
 
-/* ── Main Footer ─────────────────────────────────── */
+/* ═══ Main Footer ════════════════════════════════════════════════════ */
 export default function Footer() {
-  const year = new Date().getFullYear();
-  const { categories }         = useRootCategories();
-  const { socials }            = useSocials();
-  const { phone, email }       = useContactInfo();
-  const { name: siteName }     = useSiteSettings();
-  const { lang }               = useLang();
-  const lp                     = useLangPath();
-  const tr                     = t[lang] ?? t.ar;
+  const year               = new Date().getFullYear();
+  const { categories }     = useRootCategories();
+  const { socials }        = useSocials();
+  const { phone, email }   = useContactInfo();
+  const { name: siteName } = useSiteSettings();
+  const { lang }           = useLang();
+  const lp                 = useLangPath();
+  const tr                 = T[lang] ?? T.ar;
+  const isRtl              = lang === "ar";
 
-  const staticColumns = buildStaticColumns(siteName, tr);
-
-  // Build the Shop column dynamically from API categories
-  // Exclude Wholesale/B2B and Search entries
-  const EXCLUDED_SLUGS   = ["wholesale", "b2b", "wholesale-b2b", "search"];
-  const EXCLUDED_LABELS  = ["wholesale", "b2b", "wholesale/b2b", "search"];
-
+  /* Shop column from API categories */
+  const EXCLUDED_SLUGS  = ["wholesale", "b2b", "wholesale-b2b", "search"];
+  const EXCLUDED_LABELS = ["wholesale", "b2b", "wholesale/b2b", "search"];
   const shopColumn = {
     heading: tr.shop,
     links: categories
@@ -218,121 +204,224 @@ export default function Footer() {
         !EXCLUDED_SLUGS.includes(c.slug?.toLowerCase()) &&
         !EXCLUDED_LABELS.includes(c.name?.toLowerCase())
       )
-      .slice(0, 6)
-      .map((c) => ({
-        label: c.name,
-        to:    `/collections/${c.slug}`,
-      })),
+      .slice(0, 7)
+      .map((c) => ({ label: c.name, to: lp(`/collections/${c.slug}`) })),
   };
 
-  // All columns: Shop (dynamic) + static ones
+  const staticColumns = buildStaticColumns(tr, lp);
   const columns = [shopColumn, ...staticColumns];
 
-  // Apply lang prefix to every link before passing to columns
-  const prefixedColumns = columns.map((col) => ({
-    ...col,
-    links: col.links.map((l) => ({ ...l, to: lp(l.to) })),
-  }));
-
   return (
-    <footer style={{ backgroundColor: "#fdf8f5" }} className="border-t border-gray-200">
+    <footer
+      style={{ background: BG, direction: isRtl ? "rtl" : "ltr" }}
+      className="mt-0"
+    >
+      {/* ── Main body ── */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-10">
 
-      {/* ── Top section ── */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-20">
+        {/* ─────── Desktop layout ─────── */}
+        <div className="hidden md:grid md:grid-cols-12 gap-10 lg:gap-14">
 
-        {/* Desktop: 4-column grid */}
-        <div className="hidden md:grid md:grid-cols-4 gap-10 lg:gap-16">
-          {prefixedColumns.map(({ heading, links }) => (
-            <div key={heading}>
-              <h3 className="text-xs font-semibold uppercase tracking-widest text-gray-900 border-b border-gray-300 pb-3 mb-5">
-                {heading}
-              </h3>
-              <ul className="space-y-3">
-                {links.map((l) => (
-                  <li key={l.to}>
-                    <Link to={l.to} className="text-sm text-brand hover:underline transition-colors">
-                      {l.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+          {/* Brand column — 4 cols */}
+          <div className="col-span-4 flex flex-col gap-6">
+            {/* Logo — natural colours on light bg */}
+            <div className="w-fit">
+              <Logo />
             </div>
-          ))}
 
-          {/* Brand column */}
-          <div className="flex flex-col gap-5">
-            {/* Logo */}
-            <Logo />
+            {/* Tagline */}
+            <p className="text-base leading-relaxed" style={{ color: MUTED }}>
+              {isRtl
+                ? "جمالك أولويتنا — منتجات عناية أصيلة تصل إليك بكل ثقة."
+                : "Your beauty, our priority — authentic care products delivered with confidence."}
+            </p>
 
             {/* Social icons */}
-            <div className="flex gap-3 flex-wrap">
-              {socials.map((s) => (
-                <a
-                  key={s.id}
-                  href={s.link}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={s.slug}
-                  className="text-gray-600 hover:text-brand transition-colors"
-                >
-                  <SocialIcon slug={s.slug} link={s.link} />
-                </a>
-              ))}
-            </div>
+            {socials.length > 0 && (
+              <div>
+                <p className="text-xs uppercase tracking-[0.2em] font-semibold mb-3" style={{ color: ACCENT }}>
+                  {tr.followUs}
+                </p>
+                <div className="flex gap-3 flex-wrap">
+                  {socials.map((s) => (
+                    <a
+                      key={s.id}
+                      href={s.link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={s.slug}
+                      className="transition-opacity hover:opacity-100"
+                      style={{ color: LINK, opacity: 0.7 }}
+                    >
+                      <SocialIcon slug={s.slug} link={s.link} size={18} />
+                    </a>
+                  ))}
+                </div>
+              </div>
+            )}
 
             {/* Contact */}
-            <ContactBlock phone={phone} email={email} />
+            {(email || phone) && (
+              <div>
+                <p className="text-xs uppercase tracking-[0.2em] font-semibold mb-3" style={{ color: ACCENT }}>
+                  {tr.contact}
+                </p>
+                <div className="space-y-2.5 text-base">
+                  {email && (
+                    <a
+                      href={email.value.startsWith("http") ? email.value : `mailto:${email.value}`}
+                      className="flex items-center gap-2.5 transition-opacity hover:opacity-100"
+                      style={{ color: LINK, opacity: 0.75 }}
+                    >
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true" className="flex-shrink-0">
+                        <rect x="2" y="4" width="20" height="16" rx="2"/>
+                        <path d="M2 7l10 7 10-7"/>
+                      </svg>
+                      <span className="truncate">{email.name || email.value}</span>
+                    </a>
+                  )}
+                  {phone && (
+                    <a
+                      href={phone.value.includes("wa.me") ? (phone.value.startsWith("http") ? phone.value : `https://${phone.value}`) : `tel:${phone.value}`}
+                      target={phone.value.includes("wa.me") ? "_blank" : undefined}
+                      rel={phone.value.includes("wa.me") ? "noopener noreferrer" : undefined}
+                      className="flex items-center gap-2.5 transition-opacity hover:opacity-100"
+                      style={{ color: LINK, opacity: 0.75 }}
+                    >
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true" className="flex-shrink-0">
+                        <path d="M3 5a2 2 0 0 1 2-2h3.28a1 1 0 0 1 .948.684l1.498 4.493a1 1 0 0 1-.502 1.21l-2.257 1.13a11.042 11.042 0 0 0 5.516 5.516l1.13-2.257a1 1 0 0 1 1.21-.502l4.493 1.498a1 1 0 0 1 .684.949V19a2 2 0 0 1-2 2h-1C9.716 21 3 14.284 3 6V5z" strokeLinecap="round" strokeLinejoin="round"/>
+                      </svg>
+                      <span>{phone.name || phone.value}</span>
+                    </a>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Nav columns — 8 cols split into 3 */}
+          <div className="col-span-8 grid grid-cols-3 gap-8">
+            {columns.map(({ heading, links }) => (
+              <div key={heading}>
+                <h3
+                  className="text-sm font-bold uppercase tracking-[0.2em] pb-3 mb-5"
+                  style={{ color: HEADING, borderBottom: `1px solid ${BORDER}` }}
+                >
+                  {heading}
+                </h3>
+                <ul className="space-y-3">
+                  {links.map((l) => (
+                    <li key={l.to}>
+                      <Link
+                        to={l.to}
+                        className="text-base transition-opacity hover:opacity-100 hover:underline"
+                        style={{ color: LINK, opacity: 0.75, textDecorationColor: ACCENT }}
+                      >
+                        {l.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
           </div>
         </div>
 
-        {/* Mobile: accordion columns + brand block */}
+        {/* ─────── Mobile layout ─────── */}
         <div className="md:hidden">
-          {prefixedColumns.map(({ heading, links }) => (
-            <AccordionColumn key={heading} heading={heading} links={links} lp={lp} />
-          ))}
-
-          {/* Brand block below accordion */}
-          <div className="pt-8 flex flex-col gap-5">
-            <Logo />
-            <div className="flex gap-4 flex-wrap">
-              {socials.map((s) => (
-                <a
-                  key={s.id}
-                  href={s.link}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={s.slug}
-                  className="text-gray-600 hover:text-brand transition-colors"
-                >
-                  <SocialIcon slug={s.slug} link={s.link} />
-                </a>
-              ))}
+          {/* Brand block */}
+          <div className="pb-8 flex flex-col gap-5" style={{ borderBottom: `1px solid ${BORDER}` }}>
+            <div className="w-fit">
+              <Logo />
             </div>
-            <ContactBlock phone={phone} email={email} />
+            <p className="text-sm leading-relaxed" style={{ color: MUTED }}>
+              {isRtl
+                ? "جمالك أولويتنا — منتجات عناية أصيلة تصل إليك بكل ثقة."
+                : "Your beauty, our priority — authentic care products delivered with confidence."}
+            </p>
+            {socials.length > 0 && (
+              <div className="flex gap-3 flex-wrap">
+                {socials.map((s) => (
+                  <a
+                    key={s.id}
+                    href={s.link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={s.slug}
+                    style={{ color: LINK }}
+                  >
+                    <SocialIcon slug={s.slug} link={s.link} size={20} />
+                  </a>
+                ))}
+              </div>
+            )}
           </div>
+
+          {/* Accordion columns */}
+          <div className="mt-2">
+            {columns.map(({ heading, links }) => (
+              <AccordionColumn key={heading} heading={heading} links={links} isRtl={isRtl} />
+            ))}
+          </div>
+
+          {/* Contact mobile */}
+          {(email || phone) && (
+            <div className="pt-6 space-y-2.5 text-sm">
+              {email && (
+                <a
+                  href={email.value.startsWith("http") ? email.value : `mailto:${email.value}`}
+                  className="flex items-center gap-2"
+                  style={{ color: LINK }}
+                >
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                    <rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 7l10 7 10-7"/>
+                  </svg>
+                  {email.name || email.value}
+                </a>
+              )}
+              {phone && (
+                <a
+                  href={phone.value.includes("wa.me") ? (phone.value.startsWith("http") ? phone.value : `https://${phone.value}`) : `tel:${phone.value}`}
+                  className="flex items-center gap-2"
+                  style={{ color: LINK }}
+                >
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                    <path d="M3 5a2 2 0 0 1 2-2h3.28a1 1 0 0 1 .948.684l1.498 4.493a1 1 0 0 1-.502 1.21l-2.257 1.13a11.042 11.042 0 0 0 5.516 5.516l1.13-2.257a1 1 0 0 1 1.21-.502l4.493 1.498a1 1 0 0 1 .684.949V19a2 2 0 0 1-2 2h-1C9.716 21 3 14.284 3 6V5z" strokeLinecap="round" strokeLinejoin="round"/>
+                  </svg>
+                  {phone.name || phone.value}
+                </a>
+              )}
+            </div>
+          )}
         </div>
       </div>
 
       {/* ── Bottom bar ── */}
-      <div className="border-t border-gray-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
-
-
+      <div style={{ borderTop: `1px solid ${BORDER}`, background: BG_BOTTOM }}>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-4">
 
           {/* Copyright */}
-          <p className="text-xs text-gray-400 order-last sm:order-none">
-            © {year} {SITE_CONFIG.name}. {tr.rights}
+          <p className="text-sm order-last sm:order-none" style={{ color: MUTED }}>
+            © {year} {siteName || SITE_CONFIG.name}. {tr.rights}
           </p>
 
           {/* Payment icons */}
-          <div className="flex items-center gap-1.5 flex-wrap justify-center" aria-label="Accepted payment methods">
-            {paymentIcons.map(({ id, label, color, text }) => (
+          <div
+            className="flex items-center gap-1.5 flex-wrap justify-center"
+            aria-label="Accepted payment methods"
+          >
+            {paymentIcons.map(({ id, label, text }) => (
               <span
                 key={id}
                 title={label}
                 aria-label={label}
-                className="inline-flex items-center justify-center h-6 px-1.5 rounded border border-gray-200 bg-white text-[9px] font-bold tracking-tight"
-                style={{ color, minWidth: "36px" }}
+                className="inline-flex items-center justify-center h-6 px-2 rounded text-[9px] font-bold tracking-tight"
+                style={{
+                  color: HEADING,
+                  border: `1px solid ${BORDER}`,
+                  background: "rgba(32, 30, 43, 0.06)",
+                  minWidth: "38px",
+                }}
               >
                 {text}
               </span>

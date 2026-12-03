@@ -27,7 +27,7 @@ const REPEAT = 4;
 
 function Segment({ seg, i }) {
   return seg.bold
-    ? <strong key={i} className="font-semibold text-brand-dark">{seg.text}</strong>
+    ? <strong key={i} className="font-semibold text-gray-900">{seg.text}</strong>
     : <span key={i}>{seg.text}</span>;
 }
 
@@ -49,8 +49,8 @@ export default function SubAnnouncementBar() {
 
   return (
     <div
-      style={{ backgroundColor: "#EBDDD5" }}
-      className="w-full h-9 flex items-center overflow-hidden border-b border-black/5 text-[11px] tracking-widest uppercase text-gray-700"
+      style={{ backgroundColor: "rgba(183, 207, 235, 0.55)" }}
+      className="w-full h-9 flex items-center overflow-hidden border-b border-black/5 text-[11px] tracking-widest uppercase text-gray-900"
       aria-label="Promotions"
       dir="ltr"
     >

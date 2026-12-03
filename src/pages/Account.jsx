@@ -99,7 +99,7 @@ export default function Account() {
                         onClick={() => { setActiveTab(tab.id); setMobileOpen(false); }}
                         className={`w-full flex items-center gap-3 px-4 py-3 text-sm text-start transition ${
                           activeTab === tab.id
-                            ? "bg-[#C08666]/10 text-[#C08666] font-semibold"
+                            ? "bg-[#B7CFEB]/10 text-[#B7CFEB] font-semibold"
                             : "text-gray-600 hover:bg-gray-50"
                         }`}
                         role="option"
@@ -134,7 +134,7 @@ export default function Account() {
                     onClick={() => setActiveTab(tab.id)}
                     className={`flex items-center gap-3 w-full px-3 py-2.5 rounded-xl text-sm transition ${
                       activeTab === tab.id
-                        ? "bg-[#C08666]/10 text-[#C08666] font-semibold"
+                        ? "bg-[#B7CFEB]/10 text-[#B7CFEB] font-semibold"
                         : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
                     }`}
                   >

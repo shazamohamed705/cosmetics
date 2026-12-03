@@ -1,11 +1,11 @@
 import { Link, useNavigate } from "react-router-dom";
 import Container from "../components/ui/Container";
 import { useCart } from "../context/CartContext";
-import { useCurrency } from "../context/CurrencyContext";
 import { useLang } from "../context/LanguageContext";
 import { useLangPath } from "../hooks/useLangPath";
 import Button from "../components/ui/Button";
 import { Trash2 } from "lucide-react";
+import Price from "../components/ui/Price";
 
 const T = {
   ar: {
@@ -44,7 +44,6 @@ const T = {
 
 export default function Cart() {
   const { items, subtotal, total, discount, removeItem, updateQty, clearCart, loading } = useCart();
-  const { formatPrice } = useCurrency();
   const { lang } = useLang();
   const lp = useLangPath();
   const tr = T[lang] ?? T.ar;
@@ -98,7 +97,7 @@ export default function Cart() {
                     {item.variantTitle && (
                       <p className="text-xs text-gray-400 mt-0.5">{item.variantTitle}</p>
                     )}
-                    <p className="text-sm text-brand mt-1">{formatPrice(item.price)}</p>
+                    <p className="text-sm text-brand mt-1"><Price amount={item.price} /></p>
                     <div className="flex items-center gap-3 mt-3">
                       <label htmlFor={`qty-${item.id}`} className="sr-only">{tr.quantity}</label>
                       <select
@@ -129,23 +128,24 @@ export default function Cart() {
               <div className="bg-gray-50 rounded-xl p-6 sticky top-24">
                 <h2 className="font-semibold text-gray-900 mb-4">{tr.orderSummary}</h2>
                 <div className="flex justify-between text-sm text-gray-600 mb-2">
-                  <span>{tr.subtotal}</span><span>{formatPrice(subtotal)}</span>
+                  <span>{tr.subtotal}</span><Price amount={subtotal} />
                 </div>
                 {discount > 0 && (
                   <div className="flex justify-between text-sm text-green-600 mb-2">
-                    <span>{tr.discount}</span><span>−{formatPrice(discount)}</span>
+                    <span>{tr.discount}</span><span>−<Price amount={discount} /></span>
                   </div>
                 )}
                 <div className="flex justify-between text-sm text-gray-600 mb-4">
                   <span>{tr.shipping}</span><span className="text-green-600">{tr.free}</span>
                 </div>
                 <div className="flex justify-between font-semibold text-gray-900 border-t border-gray-200 pt-4 mb-6">
-                  <span>{tr.total}</span><span>{formatPrice(orderTotal)}</span>
+                  <span>{tr.total}</span><Price amount={orderTotal} className="font-semibold" />
                 </div>
                 <button
                   type="button"
                   onClick={() => navigate(lp("/checkout"))}
-                  className="w-full py-2.5 px-6 bg-[#C08666] hover:bg-[#9a6340] text-white text-sm font-medium tracking-wide rounded-xl transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C08666] focus-visible:ring-offset-2"
+                  className="w-full py-2.5 px-6 text-gray-900 text-sm font-medium tracking-wide rounded-xl transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B7CFEB] focus-visible:ring-offset-2"
+                  style={{ backgroundColor: "#B7CFEB" }}
                 >
                   {tr.checkout}
                 </button>
