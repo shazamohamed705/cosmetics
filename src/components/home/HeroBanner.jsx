@@ -141,15 +141,18 @@ export default function HeroBanner({ slides, loading }) {
               />
             )}
 
-            {/* Gradient overlay — fades gradually after text */}
-            <div className="absolute inset-0 z-10 pointer-events-none bg-gradient-to-r from-black/60 via-black/25 via-15% to-transparent to-50%" />
+            {/* Gradient overlay */}
+            {/* Desktop: left→right to frame text on the side */}
+            {/* Mobile: bottom→top so text is always readable */}
+            <div className="absolute inset-0 z-10 pointer-events-none hidden sm:block bg-gradient-to-r from-black/60 via-black/25 via-15% to-transparent to-50%" />
+            <div className="absolute inset-0 z-10 pointer-events-none sm:hidden bg-gradient-to-t from-black/80 via-black/50 via-40% to-black/10" />
 
             {/* Text content — always on left */}
             {(s.title || s.description || s.subtitle) && (
               <div
                 key={isActive ? "active-" + i : i}
                 className={
-                  "absolute inset-y-0 z-20 flex flex-col justify-center left-0 pl-5 pr-5 sm:pl-8 sm:pr-8 md:pl-12 lg:pl-24 " +
+                  "absolute inset-y-0 z-20 flex flex-col justify-end pb-14 sm:justify-center sm:pb-0 left-0 pl-5 pr-5 sm:pl-8 sm:pr-8 md:pl-12 lg:pl-24 " +
                   (lang === "ar" ? "text-right" : "text-left")
                 }
                 style={{ maxWidth: "620px", right: "auto" }}
